@@ -91,5 +91,18 @@ export const PLANS: PlanDefinition[] = [
 ];
 
 export function getPlan(id: string): PlanDefinition | undefined {
+  if (id === 'test') {
+    return {
+      id: 'pro',
+      name: 'Test Rp1',
+      priceIdr: 1,
+      priceLabelId: 'Rp1',
+      priceLabelEn: 'Rp1',
+      descId: 'Uji coba pembayaran Midtrans Rp1 (khusus Superadmin).',
+      descEn: 'Rp1 Midtrans payment test (Superadmin only).',
+      featuresId: [],
+      featuresEn: [],
+    };
+  }
   return PLANS.find((p) => p.id === id);
 }

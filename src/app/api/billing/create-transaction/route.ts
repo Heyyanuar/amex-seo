@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Distinct prefix so AMEX SEO never collides with Kasio POS orders on the same Midtrans account
-    const shortCode = plan.id === 'agency' ? 'AGY' : 'PRO';
+    const shortCode = planId === 'test' ? 'TST' : plan.id === 'agency' ? 'AGY' : 'PRO';
     const orderId = `AMEX-${shortCode}-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
     const origin = new URL(req.url).origin;
