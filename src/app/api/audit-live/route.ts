@@ -2,6 +2,93 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getD1 } from '@/lib/d1';
 import type { SiteIssue } from '@/lib/types';
 
+async function getPageSpeedApiKey(): Promise<string | null> {
+  if (process.env.GOOGLE_PAGESPEED_API_KEY) return process.env.GOOGLE_PAGESPEED_API_KEY;
+  try {
+    const mod = (await import('cloudflare:workers')) as {
+      env?: { GOOGLE_PAGESPEED_API_KEY?: string };
+    };
+    return mod?.env?.GOOGLE_PAGESPEED_API_KEY ?? null;
+  } catch {
+    return null;
+  }
+}
+
+interface PageSpeedSummary {
+  strategy: 'mobile' | 'desktop';
+  performanceScore: number | null;
+  seoScore: number | null;
+  lcpMs: number | null;
+  cls: number | null;
+  inpMs: number | null;
+  fcpMs: number | null;
+  error?: string;
+}
+
+async function fetchPageSpeed(url: string, strategy: 'mobile' | 'desktop' = 'mobile'): Promise<PageSpeedSummary | null> {
+  try {
+    const key = await getPageSpeedApiKey();
+    const qs = new URLSearchParams({
+      url,
+      strategy,
+    });
+    qs.append('category', 'performance');
+    qs.append('category', 'seo');
+    if (key) qs.set('key', key);
+
+    const res = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${qs.toString()}`, {
+      signal: AbortSignal.timeout(18000),
+    });
+    if (!res.ok) {
+      return {
+        strategy,
+        performanceScore: null,
+        seoScore: null,
+        lcpMs: null,
+        cls: null,
+        inpMs: null,
+        fcpMs: null,
+        error: `PageSpeed API HTTP ${res.status}`,
+      };
+    }
+    const json = await res.json();
+    const lh = json?.lighthouseResult;
+    const audits = lh?.audits || {};
+    const perfRaw = lh?.categories?.performance?.score;
+    const seoRaw = lh?.categories?.seo?.score;
+    return {
+      strategy,
+      performanceScore: typeof perfRaw === 'number' ? Math.round(perfRaw * 100) : null,
+      seoScore: typeof seoRaw === 'number' ? Math.round(seoRaw * 100) : null,
+      lcpMs: typeof audits['largest-contentful-paint']?.numericValue === 'number'
+        ? Math.round(audits['largest-contentful-paint'].numericValue)
+        : null,
+      cls: typeof audits['cumulative-layout-shift']?.numericValue === 'number'
+        ? Math.round(audits['cumulative-layout-shift'].numericValue * 1000) / 1000
+        : null,
+      inpMs: typeof audits['interaction-to-next-paint']?.numericValue === 'number'
+        ? Math.round(audits['interaction-to-next-paint'].numericValue)
+        : typeof audits['max-potential-fid']?.numericValue === 'number'
+        ? Math.round(audits['max-potential-fid'].numericValue)
+        : null,
+      fcpMs: typeof audits['first-contentful-paint']?.numericValue === 'number'
+        ? Math.round(audits['first-contentful-paint'].numericValue)
+        : null,
+    };
+  } catch (err) {
+    return {
+      strategy,
+      performanceScore: null,
+      seoScore: null,
+      lcpMs: null,
+      cls: null,
+      inpMs: null,
+      fcpMs: null,
+      error: err instanceof Error ? err.message : 'PageSpeed timeout',
+    };
+  }
+}
+
 function normalizeUrl(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -374,6 +461,10 @@ export async function POST(req: NextRequest) {
     const finalScore = Math.max(0, Math.min(100, score));
     const crawledAt = new Date().toISOString();
 
+    const withPageSpeed = body?.withPageSpeed !== false;
+    const strategy = body?.strategy === 'desktop' ? 'desktop' : 'mobile';
+    const pageSpeed = withPageSpeed ? await fetchPageSpeed(response.url, strategy) : null;
+
     const db = await getD1();
     let storedInD1 = false;
     if (db) {
@@ -406,6 +497,7 @@ export async function POST(req: NextRequest) {
       htmlSizeKb,
       healthScore: finalScore,
       storedInD1,
+      pageSpeed,
       signals: {
         title,
         titleLength: title.length,

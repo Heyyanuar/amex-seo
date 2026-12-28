@@ -19,6 +19,17 @@ import { useApp } from '@/components/AppProvider';
 import { exportToCsv } from '@/lib/export';
 import type { SiteAuditResponse, SiteIssue } from '@/lib/types';
 
+interface PageSpeedSummary {
+  strategy: 'mobile' | 'desktop';
+  performanceScore: number | null;
+  seoScore: number | null;
+  lcpMs: number | null;
+  cls: number | null;
+  inpMs: number | null;
+  fcpMs: number | null;
+  error?: string;
+}
+
 interface LiveAuditResult {
   url: string;
   status: number;
@@ -27,6 +38,8 @@ interface LiveAuditResult {
   ttfbMs: number;
   htmlSizeKb: number;
   healthScore: number;
+  storedInD1?: boolean;
+  pageSpeed?: PageSpeedSummary | null;
   signals: {
     title: string;
     titleLength: number;
@@ -278,6 +291,60 @@ function SiteAuditContent() {
                 </div>
               </div>
             </div>
+
+            {liveResult.pageSpeed && (
+              <div className="p-4 rounded-2xl bg-[var(--accent-soft)] border border-[var(--border-hairline)] flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--accent-text)] flex items-center gap-1.5">
+                    <Activity className="w-3.5 h-3.5" />
+                    Google PageSpeed Insights ({liveResult.pageSpeed.strategy})
+                  </span>
+                  {liveResult.pageSpeed.error && (
+                    <span className="text-[11px] text-amber-600 dark:text-amber-400">
+                      {liveResult.pageSpeed.error}
+                    </span>
+                  )}
+                </div>
+                {!liveResult.pageSpeed.error && (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">Performance</div>
+                      <div className="text-lg font-semibold tabular-nums">
+                        {liveResult.pageSpeed.performanceScore ?? '—'}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">SEO Score</div>
+                      <div className="text-lg font-semibold tabular-nums">
+                        {liveResult.pageSpeed.seoScore ?? '—'}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">LCP</div>
+                      <div className="text-lg font-semibold tabular-nums">
+                        {liveResult.pageSpeed.lcpMs != null
+                          ? `${(liveResult.pageSpeed.lcpMs / 1000).toFixed(2)}s`
+                          : '—'}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">CLS</div>
+                      <div className="text-lg font-semibold tabular-nums">
+                        {liveResult.pageSpeed.cls ?? '—'}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)] col-span-2 sm:col-span-1">
+                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">INP</div>
+                      <div className="text-lg font-semibold tabular-nums">
+                        {liveResult.pageSpeed.inpMs != null
+                          ? `${liveResult.pageSpeed.inpMs}ms`
+                          : '—'}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="text-xs text-[var(--text-secondary)] flex flex-col gap-1">
               <div>
