@@ -11,10 +11,11 @@ async function getMidtransConfig() {
       const mod = (await import('cloudflare:workers')) as {
         env?: { MIDTRANS_SERVER_KEY?: string; MIDTRANS_IS_PRODUCTION?: string };
       };
-      serverKey = mod?.env?.MIDTRANS_SERVER_KEY || '';
-      isProd = mod?.env?.MIDTRANS_IS_PRODUCTION === 'true';
+      serverKey = (mod?.env?.MIDTRANS_SERVER_KEY || '').trim();
+      isProd = (mod?.env?.MIDTRANS_IS_PRODUCTION || '').trim() === 'true';
     } catch {}
   }
+  serverKey = serverKey.trim();
 
   const baseUrl = isProd
     ? 'https://app.midtrans.com/snap/v1/transactions'

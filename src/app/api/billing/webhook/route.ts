@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getD1 } from '@/lib/d1';
 
 async function getServerKey(): Promise<string> {
-  if (process.env.MIDTRANS_SERVER_KEY) return process.env.MIDTRANS_SERVER_KEY;
+  if (process.env.MIDTRANS_SERVER_KEY) return process.env.MIDTRANS_SERVER_KEY.trim();
   try {
     const mod = (await import('cloudflare:workers')) as {
       env?: { MIDTRANS_SERVER_KEY?: string };
     };
-    return mod?.env?.MIDTRANS_SERVER_KEY || '';
+    return (mod?.env?.MIDTRANS_SERVER_KEY || '').trim();
   } catch {
     return '';
   }
