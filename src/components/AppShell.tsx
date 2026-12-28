@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Settings,
   KeyRound,
+  Crown,
   LogOut,
   Moon,
   Sun,
@@ -22,6 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
+import { isSuperadminEmail } from '@/lib/admin';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -76,6 +78,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/rank-tracker', label: dict.nav.rankTracker, icon: TrendingUp },
     { href: '/site-audit', label: dict.nav.siteAudit, icon: ShieldCheck },
     { href: '/developers', label: 'API Keys', icon: KeyRound },
+    ...(isSuperadminEmail(user.email)
+      ? [{ href: '/admin', label: 'Superadmin', icon: Crown }]
+      : []),
     { href: '/settings', label: dict.nav.settings, icon: Settings },
   ];
 

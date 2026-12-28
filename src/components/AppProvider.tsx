@@ -174,13 +174,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const unsub = onAuthStateChanged(auth, (fbUser) => {
       if (fbUser) {
-        setUser({
+        const profile: AuthUserProfile = {
           uid: fbUser.uid,
           email: fbUser.email || '',
           displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'User',
           photoURL: fbUser.photoURL,
           provider: 'firebase',
-        });
+        };
+        setUser(profile);
+        fetch('/api/admin/sync-user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            uid: profile.uid,
+            email: profile.email,
+            displayName: profile.displayName,
+          }),
+        }).catch(() => {});
       } else {
         setUser(null);
       }

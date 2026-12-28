@@ -173,6 +173,16 @@ export function LandingPage() {
       );
       const json = (await res.json()) as KeywordResearchResponse;
       setKwResult(json);
+      fetch('/api/admin/track-tool', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tool: 'keyword_explorer',
+          target: kwInput.trim(),
+          userEmail: 'guest',
+          locale,
+        }),
+      }).catch(() => {});
     } finally {
       setKwLoading(false);
     }
@@ -195,6 +205,16 @@ export function LandingPage() {
         setAuditResult(null);
       } else {
         setAuditResult(json as LiveAuditPreview);
+        fetch('/api/admin/track-tool', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tool: 'site_audit',
+            target: auditUrl.trim(),
+            userEmail: 'guest',
+            locale: lang,
+          }),
+        }).catch(() => {});
       }
     } catch {
       setAuditError(lang === 'id' ? 'Tidak dapat terhubung ke server.' : 'Server connection error.');
