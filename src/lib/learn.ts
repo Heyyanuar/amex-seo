@@ -190,7 +190,46 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
     summary:
       'Panduan menulis Title Tag, Meta Description, H1–H3, internal linking, dan kotak TL;DR yang rapi.',
     readTimeMinutes: 6,
-    status: 'coming_soon',
+    status: 'published',
+    tldr: 'On-Page SEO terbaik tidak berarti menjejali kata kunci berulang-ulang, melainkan merapikan Title Tag (40–60 karakter), Meta Description (120–155 karakter), satu H1 yang jelas, subjudul H2–H3 terstruktur, internal link relevan, dan ringkasan cepat agar enak dibaca manusia maupun AI.',
+    sections: [
+      {
+        id: 'title-dan-meta-description',
+        heading: '1. Title Tag & Meta Description: Etalase Anda di Google',
+        paragraphs: [
+          'Judul halaman (Title Tag) dan Meta Description adalah hal pertama yang dilihat calon pengunjung di halaman hasil pencarian Google. Judul yang jelas dan memuat kata kunci di bagian depan meningkatkan kemungkinan diklik (CTR).',
+        ],
+        bullets: [
+          'Title Tag idealnya 40–60 karakter agar tidak terpotong di layar smartphone.',
+          'Meta Description idealnya 120–155 karakter dengan manfaat jelas dan ajakan bertindak (CTA).',
+          'Pastikan setiap halaman punya Title dan Meta Description yang unik — jangan sama semua.',
+        ],
+      },
+      {
+        id: 'hierarki-heading-dan-tldr',
+        heading: '2. Gunakan H1–H3 rapi & kotak Ringkasan Cepat (TL;DR)',
+        paragraphs: [
+          'Pembaca di HP jarang membaca paragraf panjang. Pecah konten menjadi subjudul yang jelas (H2/H3), paragraf pendek 2–3 kalimat, dan poin-poin ringkas.',
+          'Menaruh kotak TL;DR di bagian awal juga membantu Google Featured Snippet dan model AI (ChatGPT, Perplexity, Gemini) langsung mengambil inti jawaban halaman Anda.',
+        ],
+      },
+      {
+        id: 'internal-link-dan-alt-text',
+        heading: '3. Internal linking, alt text gambar & visual pendukung',
+        paragraphs: [
+          'Hubungkan artikel blog Anda ke halaman panduan atau fitur produk yang relevan menggunakan teks link (anchor text) yang deskriptif. Ini membantu pembaca menjelajahi website sekaligus memudahkan Google memahami topik utama situs Anda.',
+          'Setiap gambar juga wajib memakai atribut alt yang menggambarkan isi visual secara singkat dan jujur.',
+        ],
+        callout: {
+          title: 'Checklist On-Page Sebelum Publish',
+          body: 'Satu H1 per halaman, URL pendek & bersih, alt text terisi, minimal 2 internal link relevan, dan skor keterbacaan nyaman di layar mobile.',
+        },
+      },
+    ],
+    practiceCta: {
+      label: 'Cek Title, Meta & H1 Halaman Anda di Live Site Audit',
+      href: '/#free-tools',
+    },
   },
   {
     number: 5,
