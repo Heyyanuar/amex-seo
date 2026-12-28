@@ -22,6 +22,7 @@ import {
   Sparkles,
   X,
   Link2,
+  RefreshCw,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
@@ -68,15 +69,23 @@ function RankTrackerContent() {
 
   const scanDomainRow = useCallback(async (rawDomain: string, isSelf: boolean) => {
     const clean = rawDomain.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
-    const res = await fetch('/api/audit-live', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: `https://${clean}`, withPageSpeed: false }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      throw new Error(json?.error || `Gagal memindai ${clean}`);
+    let json: Record<string, unknown> = {};
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch('/api/audit-live', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: `https://${clean}`, withPageSpeed: false }),
+      });
+      json = (await res.json()) as Record<string, unknown>;
+      if (!res.ok) {
+        if (attempt === 1) {
+          throw new Error(String(json?.error || `Gagal memindai ${clean}`));
+        }
+        continue;
+      }
+      if (Number(json.htmlSizeKb || 0) > 0) break;
     }
+    const signals = (json.signals || {}) as { hasSchema?: boolean; h1Count?: number };
     return {
       domain: clean,
       isSelf,
@@ -84,10 +93,32 @@ function RankTrackerContent() {
       ttfbMs: Number(json.ttfbMs || 0),
       htmlSizeKb: Number(json.htmlSizeKb || 0),
       issuesCount: Array.isArray(json.issues) ? json.issues.length : 0,
-      hasSchema: Boolean(json.signals?.hasSchema),
-      h1Count: Number(json.signals?.h1Count || 0),
+      hasSchema: Boolean(signals.hasSchema),
+      h1Count: Number(signals.h1Count || 0),
     };
   }, []);
+
+  const handleRescanRow = async (domain: string, isSelf: boolean) => {
+    setCompBusy(true);
+    setCompError(null);
+    try {
+      const fresh = await scanDomainRow(domain, isSelf);
+      setCompRows((prev) => {
+        const next = prev
+          .map((r) => (r.domain === domain ? fresh : r))
+          .sort((a, b) => b.healthScore - a.healthScore);
+        try {
+          localStorage.setItem(compStorageKey, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      showToast(lang === 'id' ? `Scan ulang ${domain} selesai!` : `Rescanned ${domain}!`);
+    } catch (err) {
+      setCompError(err instanceof Error ? err.message : `Gagal memindai ${domain}`);
+    } finally {
+      setCompBusy(false);
+    }
+  };
 
   // Hydrate saved competitor list when active project changes
   useEffect(() => {
@@ -570,7 +601,17 @@ function RankTrackerContent() {
                       {c.hasSchema ? 'Ada' : 'Belum'}
                     </span>
                   </td>
-                  <td className="py-3 pl-3 text-right">
+                  <td className="py-3 pl-3 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      disabled={compBusy}
+                      onClick={() => handleRescanRow(c.domain, c.isSelf)}
+                      title={lang === 'id' ? 'Scan ulang domain ini' : 'Rescan this domain'}
+                      aria-label={lang === 'id' ? 'Scan ulang' : 'Rescan'}
+                      className="p-1.5 rounded-lg text-[var(--text-tertiary)] hover:text-[#0071e3] hover:bg-[#0071e3]/10 transition mr-1 disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${compBusy ? 'animate-spin' : ''}`} />
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleRemoveCompetitor(c.domain)}
