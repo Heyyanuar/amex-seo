@@ -41,7 +41,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setActiveProjectId,
     createProject,
     signOut,
-    isFirebaseConfigured,
     showToast,
   } = useApp();
 
@@ -87,12 +86,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!projName.trim() || !projDomain.trim()) return;
-    await createProject({ name: projName, domain: projDomain });
-    setProjName('');
-    setProjDomain('');
-    setNewProjModal(false);
-    setProjectMenuOpen(false);
-    showToast(lang === 'id' ? 'Proyek baru ditambahkan!' : 'New project added!');
+    try {
+      await createProject({ name: projName, domain: projDomain });
+      setProjName('');
+      setProjDomain('');
+      setNewProjModal(false);
+      setProjectMenuOpen(false);
+      showToast(lang === 'id' ? 'Proyek baru berhasil disimpan!' : 'New project saved!');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : lang === 'id' ? 'Gagal menambah proyek.' : 'Failed to add project.');
+    }
   };
 
   const prefersDark =
@@ -193,19 +196,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      {/* Footer status & user */}
+      {/* Footer user */}
       <div className="flex flex-col gap-3 pt-3 border-t border-[var(--border-hairline)]">
-        <div className="px-3 py-2 rounded-xl bg-[var(--surface-subtle)] text-[11px] text-[var(--text-secondary)] flex items-center gap-2">
-          <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              isFirebaseConfigured ? 'bg-emerald-500' : 'bg-amber-500'
-            }`}
-          />
-          <span className="truncate">
-            {isFirebaseConfigured ? dict.common.firebaseMode : 'Firebase Auth'}
-          </span>
-        </div>
-
         <div className="flex items-center justify-between gap-2 px-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 dark:from-slate-200 dark:to-slate-400 text-white dark:text-slate-900 flex items-center justify-center text-xs font-semibold shrink-0">

@@ -56,17 +56,22 @@ function KdPill({ kd }: { kd: number }) {
 
 function KeywordsContent() {
   const { dict, lang, activeProject, showToast } = useApp();
-  const [input, setInput] = useState('aplikasi kasir');
-  const [query, setQuery] = useState('aplikasi kasir');
+  const [input, setInput] = useState('');
+  const [query, setQuery] = useState('');
   const [range, setRange] = useState<TimeRange>('30d');
   const [matchMode, setMatchMode] = useState<'all' | 'phrase'>('all');
   const [ratingFilter, setRatingFilter] = useState<'all' | FrequencyRating>('all');
   const [viewTab, setViewTab] = useState<'keywords' | 'clusters'>('keywords');
   const [data, setData] = useState<KeywordResearchResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [trackedSet, setTrackedSet] = useState<Set<string>>(new Set());
 
   const fetchKeywords = useCallback(async (q: string, r: TimeRange, l: string) => {
+    if (!q.trim()) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch(`/api/keywords?q=${encodeURIComponent(q)}&range=${r}&lang=${l}`);
@@ -78,6 +83,7 @@ function KeywordsContent() {
   }, []);
 
   useEffect(() => {
+    if (!query.trim()) return;
     fetchKeywords(query, range, lang);
   }, [query, range, lang, fetchKeywords]);
 

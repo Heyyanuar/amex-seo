@@ -65,7 +65,7 @@ function SiteAuditContent() {
   const [loading, setLoading] = useState(true);
   const [recrawling, setRecrawling] = useState(false);
   const [filter, setFilter] = useState<'all' | 'pending' | 'fixed'>('all');
-  const [liveUrl, setLiveUrl] = useState('https://amexseo.my.id');
+  const [liveUrl, setLiveUrl] = useState('');
   const [scanningLive, setScanningLive] = useState(false);
   const [liveResult, setLiveResult] = useState<LiveAuditResult | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);

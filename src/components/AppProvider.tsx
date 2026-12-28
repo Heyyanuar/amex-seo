@@ -116,16 +116,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/projects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, ownerEmail: user?.email || null }),
       });
-      if (!res.ok) throw new Error('Failed to create project');
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to create project');
+      }
       await refreshProjects();
       if (data.project?.id) {
         setActiveProjectId(data.project.id);
       }
     },
-    [refreshProjects, setActiveProjectId]
+    [refreshProjects, setActiveProjectId, user?.email]
   );
 
   // Hydrate preferences (default: clean Light theme + auto-detect language via Cloudflare CF-IPCountry)
