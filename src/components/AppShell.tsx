@@ -21,6 +21,8 @@ import {
   X,
   ChevronDown,
   Sparkles,
+  Bell,
+  CheckCheck,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { isSuperadminEmail } from '@/lib/admin';
@@ -49,6 +51,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [newProjModal, setNewProjModal] = useState(false);
   const [projName, setProjName] = useState('');
   const [projDomain, setProjDomain] = useState('');
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
+  const [alerts, setAlerts] = useState<
+    { id: string; domain: string; severity: string; title: string; message: string; isRead: boolean; createdAt: string }[]
+  >([]);
+
+  React.useEffect(() => {
+    if (!user) return;
+    fetch('/api/alerts')
+      .then((r) => r.json())
+      .then((d) => {
+        setAlerts(d.alerts || []);
+        setUnreadAlerts(Number(d.unread || 0));
+      })
+      .catch(() => {});
+  }, [user, pathname]);
+
+  const markAllAlertsRead = async () => {
+    await fetch('/api/alerts', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ markAll: true }),
+    });
+    setAlerts((prev) => prev.map((a) => ({ ...a, isRead: true })));
+    setUnreadAlerts(0);
+  };
 
   if (!authReady) {
     return (
@@ -314,6 +342,66 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {code}
                 </button>
               ))}
+            </div>
+
+            {/* Notification Bell Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setAlertsOpen((v) => !v)}
+                aria-label="Notifications"
+                className="relative p-2 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] border border-[var(--border-hairline)] text-[var(--text-primary)] transition"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadAlerts > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    {unreadAlerts > 9 ? '9+' : unreadAlerts}
+                  </span>
+                )}
+              </button>
+
+              {alertsOpen && (
+                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] rounded-3xl bg-[var(--surface-elevated)] border border-[var(--border-hairline)] shadow-2xl p-4 z-50">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-semibold">
+                      {lang === 'id' ? 'Notifikasi SEO' : 'SEO Alerts'}
+                    </span>
+                    {unreadAlerts > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllAlertsRead}
+                        className="text-[11px] font-medium text-[var(--accent-text)] inline-flex items-center gap-1 hover:underline"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        {lang === 'id' ? 'Tandai dibaca' : 'Mark all read'}
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto">
+                    {alerts.length === 0 ? (
+                      <p className="text-xs text-[var(--text-tertiary)] text-center py-6">
+                        {lang === 'id'
+                          ? 'Belum ada notifikasi. Jalankan Live Site Audit untuk menerima saran otomatis.'
+                          : 'No alerts yet. Run a Live Site Audit to receive smart suggestions.'}
+                      </p>
+                    ) : (
+                      alerts.slice(0, 10).map((a) => (
+                        <div
+                          key={a.id}
+                          className={`p-3 rounded-2xl border border-[var(--border-hairline)] text-xs ${
+                            a.isRead ? 'bg-[var(--surface-subtle)]/50 opacity-75' : 'bg-[var(--accent-soft)]'
+                          }`}
+                        >
+                          <div className="font-semibold text-[var(--text-primary)]">{a.title}</div>
+                          <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">
+                            {a.message}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Theme Quick Toggle */}

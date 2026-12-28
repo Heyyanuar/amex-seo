@@ -537,6 +537,42 @@ export async function POST(req: NextRequest) {
           )
           .run();
         storedInD1 = true;
+
+        // Auto-generate SEO alert notification in D1
+        try {
+          const domainHost = new URL(response.url).hostname.replace(/^www\./, '');
+          const alertId = `al-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
+          if (issues.length > 0) {
+            const top = issues[0];
+            await db
+              .prepare(
+                'INSERT INTO alerts (id, domain, severity, title, message, is_read, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)'
+              )
+              .bind(
+                alertId,
+                domainHost,
+                top.severity === 'error' ? 'error' : 'warning',
+                `${domainHost}: ${top.titleId}`,
+                `Health Score ${finalScore}% (${issues.length} temuan). Saran: ${top.solutionId}`,
+                crawledAt
+              )
+              .run();
+          } else {
+            await db
+              .prepare(
+                'INSERT INTO alerts (id, domain, severity, title, message, is_read, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)'
+              )
+              .bind(
+                alertId,
+                domainHost,
+                'success',
+                `${domainHost}: Audit Sehat (${finalScore}%)`,
+                'Tidak ditemukan masalah SEO kritis pada pemindaian terbaru.',
+                crawledAt
+              )
+              .run();
+          }
+        } catch {}
       } catch {}
     }
 
