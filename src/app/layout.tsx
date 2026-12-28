@@ -30,6 +30,10 @@ export const metadata: Metadata = {
     'SEO platform Asia',
     'rank tracker Indonesia',
     'web analytics cookie-free',
+    'API SEO Indonesia',
+    'GEO visibility API',
+    'YouTube SEO API Indonesia',
+    'keyword suggest API',
   ],
   alternates: {
     canonical: SITE_URL,
@@ -87,7 +91,29 @@ const jsonLd = {
         'Cookie-Free Web Analytics with AI Referral Tracking',
         'SEO Rank Tracker Desktop & Mobile',
         'Keyword Clustering & Search Intent API',
+        'Public SEO, GEO, Social Referral & YouTube API v1',
       ],
+    },
+    {
+      '@type': 'WebAPI',
+      name: 'AMEX SEO Public API v1',
+      url: `${SITE_URL}/#public-api`,
+      documentation: `${SITE_URL}/#public-api`,
+      provider: {
+        '@type': 'Organization',
+        name: 'PT KASIO KARYA BANGSA',
+        url: SITE_URL,
+      },
+      description:
+        'REST API SEO & GEO untuk Indonesia dan Asia: Keyword & Google Suggest API, AI Search / GEO Visibility Checker, Cookie-Free Analytics + Social Referrals (Threads, Instagram, TikTok, YouTube, Facebook), dan YouTube SEO API dengan sistem kredit Pay-as-you-go.',
+      offers: {
+        '@type': 'Offer',
+        name: 'Pay-as-you-go 5.000 API Credits',
+        price: '50000',
+        priceCurrency: 'IDR',
+        availability: 'https://schema.org/InStock',
+        url: `${SITE_URL}/billing`,
+      },
     },
     {
       '@type': 'FAQPage',
@@ -114,6 +140,14 @@ const jsonLd = {
           acceptedAnswer: {
             '@type': 'Answer',
             text: 'AMEX SEO fokus pada pengalaman bersih bergaya Apple, pelacakan AI Search Visibility (ChatGPT, Perplexity, Gemini, AI Overviews), Live Site Audit dengan Google PageSpeed Insights real-time, serta Public API yang ramah developer.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Bagaimana cara memakai & berapa harga Public API AMEX SEO?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'AMEX SEO menyediakan Public API v1 dengan skema kredit Pay-as-you-go Rp50.000 untuk 5.000 kredit tanpa masa kedaluwarsa (bayar via QRIS/VA Midtrans). Endpoint mencakup /api/v1/keywords (1 kredit), /api/v1/analytics dengan social referrals Threads/IG/TikTok/YouTube/Facebook (1 kredit), /api/v1/youtube-seo (2 kredit), dan /api/v1/geo-check (3 kredit).',
           },
         },
       ],

@@ -20,6 +20,12 @@ import {
   RefreshCw,
   CheckCircle2,
   Zap,
+  Terminal,
+  Copy,
+  Check,
+  Code2,
+  KeyRound,
+  CreditCard,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { formatNumber } from '@/lib/export';
@@ -90,6 +96,20 @@ export function LandingPage() {
   const router = useRouter();
   const { user, lang, setLang, theme, toggleThemeQuick } = useApp();
   const [busyPlan, setBusyPlan] = useState<PlanId | null>(null);
+  const [apiCopied, setApiCopied] = useState(false);
+
+  const sampleCurl = `curl -X POST https://amexseo.my.id/api/v1/geo-check \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: amx_your_api_key" \\
+  -d '{"domain":"kasio.id"}'`;
+
+  const copyCurl = async () => {
+    try {
+      await navigator.clipboard.writeText(sampleCurl);
+      setApiCopied(true);
+      setTimeout(() => setApiCopied(false), 1800);
+    } catch {}
+  };
 
   const handleSelectPlan = async (planId: PlanId) => {
     if (planId === 'free') {
@@ -1018,6 +1038,184 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* Public API v1 Section (Developer, Agency & SaaS — SEO & GEO optimized) */}
+      <section id="public-api" className="max-w-[1080px] mx-auto px-4 sm:px-6 py-16 w-full">
+        <div className="text-center max-w-[700px] mx-auto mb-10">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+            <Code2 className="w-3.5 h-3.5" />
+            AMEX SEO Public API v1
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">
+            {lang === 'id'
+              ? 'Public SEO & GEO API untuk Developer & Agensi.'
+              : 'Public SEO & GEO API for Developers & Agencies.'}
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
+            {lang === 'id'
+              ? 'Integrasikan data riset keyword Asia, skor GEO/AI Search, analitik social referral, dan YouTube SEO langsung ke aplikasi Anda. Mulai Rp50.000 untuk 5.000 kredit tanpa kartu kredit USD.'
+              : 'Plug Asian keyword research, GEO/AI Search readiness, social referral analytics, and YouTube SEO straight into your apps. Pay-as-you-go from Rp50,000 for 5,000 credits.'}
+          </p>
+        </div>
+
+        {/* 4 API Endpoint Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[
+            {
+              method: 'GET',
+              path: '/api/v1/keywords',
+              cost: lang === 'id' ? '1 kredit (Rp10)' : '1 credit (Rp10)',
+              title: lang === 'id' ? 'Google Suggest & Keyword Asia' : 'Google Suggest & Asia Keywords',
+              desc:
+                lang === 'id'
+                  ? 'Ambil saran kata kunci dan pertanyaan Google real-time untuk Indonesia (id-ID) dan negara Asia lainnya.'
+                  : 'Fetch real-time Google Autocomplete keyword ideas and user questions for Indonesia and Asia.',
+            },
+            {
+              method: 'POST',
+              path: '/api/v1/geo-check',
+              cost: lang === 'id' ? '3 kredit (Rp30)' : '3 credits (Rp30)',
+              title: lang === 'id' ? 'AI Search & GEO Visibility Checker' : 'AI Search & GEO Visibility Checker',
+              desc:
+                lang === 'id'
+                  ? 'Cek izin crawler AI (GPTBot, PerplexityBot, ClaudeBot, Google-Extended), JSON-LD, llms.txt, dan referral AI nyata.'
+                  : 'Audit AI crawler access (GPTBot, PerplexityBot, ClaudeBot, Google-Extended), JSON-LD, llms.txt, and live AI referrals.',
+            },
+            {
+              method: 'GET',
+              path: '/api/v1/analytics',
+              cost: lang === 'id' ? '1 kredit (Rp10)' : '1 credit (Rp10)',
+              title: lang === 'id' ? 'Analytics + Social & AI Referrals' : 'Analytics + Social & AI Referrals',
+              desc:
+                lang === 'id'
+                  ? 'Baca trafik cookie-free, negara teratas, AI referrals, dan trafik dari Threads, Instagram, TikTok, YouTube & Facebook.'
+                  : 'Read cookie-free traffic, top countries, AI referrals, and social attribution from Threads, IG, TikTok, YouTube & Facebook.',
+            },
+            {
+              method: 'GET',
+              path: '/api/v1/youtube-seo',
+              cost: lang === 'id' ? '2 kredit (Rp20)' : '2 credits (Rp20)',
+              title: lang === 'id' ? 'YouTube SEO & Channel Stats' : 'YouTube SEO & Channel Stats',
+              desc:
+                lang === 'id'
+                  ? 'Riset 10 video teratas, engagement rate, 15 SEO tags paling populer, dan statistik subscriber/views channel kompetitor.'
+                  : 'Analyze top 10 videos, engagement rate, top 15 recurring SEO tags, and competitor channel stats.',
+            },
+          ].map((ep) => (
+            <div key={ep.path} className="bento-card p-5 sm:p-6 flex flex-col justify-between gap-3">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="inline-flex items-center gap-2 min-w-0">
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide shrink-0 ${
+                        ep.method === 'POST'
+                          ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400'
+                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                      }`}
+                    >
+                      {ep.method}
+                    </span>
+                    <code className="text-xs font-mono font-semibold truncate">{ep.path}</code>
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-soft)] text-[var(--accent-text)] whitespace-nowrap shrink-0">
+                    {ep.cost}
+                  </span>
+                </div>
+                <h3 className="text-base font-semibold tracking-tight">{ep.title}</h3>
+                <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{ep.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Why Use AMEX SEO API + Interactive Curl Preview */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-6 items-stretch">
+          <div className="lg:col-span-6 bento-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <CreditCard className="w-4 h-4 text-[#0071e3] mb-2" />
+              <div className="text-sm font-semibold">
+                {lang === 'id' ? 'Bayar Rupiah via QRIS' : 'Pay in IDR via QRIS'}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">
+                {lang === 'id'
+                  ? 'Rp50.000 = 5.000 kredit tanpa masa kedaluwarsa & tanpa kartu kredit USD.'
+                  : 'Rp50,000 = 5,000 never-expiring credits via Midtrans QRIS & VA.'}
+              </p>
+            </div>
+            <div>
+              <Zap className="w-4 h-4 text-emerald-500 mb-2" />
+              <div className="text-sm font-semibold">
+                {lang === 'id' ? 'Edge APAC Super Cepat' : 'Fast APAC Edge'}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">
+                {lang === 'id'
+                  ? 'Berjalan di Cloudflare edge Singapura dengan latensi rendah untuk Indonesia & Asia.'
+                  : 'Deployed on Cloudflare APAC edge for ultra-low latency across Asia.'}
+              </p>
+            </div>
+            <div>
+              <KeyRound className="w-4 h-4 text-violet-500 mb-2" />
+              <div className="text-sm font-semibold">
+                {lang === 'id' ? 'Keamanan SHA-256' : 'SHA-256 Key Security'}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">
+                {lang === 'id'
+                  ? 'Wajib header x-api-key, key disimpan ter-hash & kuota terlindungi otomatis.'
+                  : 'Strict x-api-key header auth, hashed keys, and automatic quota protection.'}
+              </p>
+            </div>
+            <div>
+              <Bot className="w-4 h-4 text-amber-500 mb-2" />
+              <div className="text-sm font-semibold">
+                {lang === 'id' ? 'SEO + GEO + Social' : 'SEO + GEO + Social'}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">
+                {lang === 'id'
+                  ? 'Satu API lengkap untuk Google, AI Search, YouTube, dan trafik sosmed.'
+                  : 'One unified API for Google, AI Search, YouTube, and social attribution.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 bento-card p-6 bg-[#1d1d1f] text-white flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between text-xs text-white/70 mb-3">
+                <span className="inline-flex items-center gap-1.5 font-medium text-white">
+                  <Terminal className="w-3.5 h-3.5 text-[#409cff]" />
+                  Quick Start (cURL)
+                </span>
+                <button
+                  type="button"
+                  onClick={copyCurl}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium transition"
+                >
+                  {apiCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {apiCopied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <pre className="text-[11px] sm:text-xs font-mono text-white/90 overflow-x-auto leading-relaxed">
+                <code>{sampleCurl}</code>
+              </pre>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+              <span className="text-[11px] text-white/60">
+                {lang === 'id' ? 'Kredit aktif otomatis setelah bayar' : 'Credits activate instantly after payment'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  (window as unknown as { amexSeo?: { track?: (e: string) => void } }).amexSeo?.track?.('klik_topup_api');
+                  router.push(user ? '/billing' : `/login?next=${encodeURIComponent('/billing')}`);
+                }}
+                className="px-4 py-2 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium inline-flex items-center gap-1.5 transition"
+              >
+                {lang === 'id' ? 'Top-Up Kredit API (Rp50.000)' : 'Get API Credits (Rp50,000)'}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing Section (Free / Pro / Agency — Midtrans QRIS & VA) */}
       <section id="pricing" className="max-w-[1080px] mx-auto px-4 sm:px-6 py-16 w-full">
         <div className="text-center max-w-[620px] mx-auto mb-10">
@@ -1159,6 +1357,9 @@ export function LandingPage() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <a href="#public-api" className="hover:text-[var(--text-primary)] transition">
+              Public API
+            </a>
             <a
               href="mailto:halo@amexseo.my.id"
               className="font-medium text-[var(--accent-text)] hover:underline"
