@@ -404,6 +404,9 @@ export function LandingPage() {
             </button>
             <Link
               href="/login"
+              onClick={() => {
+                (window as unknown as { amexSeo?: { track?: (e: string) => void } }).amexSeo?.track?.('klik_daftar');
+              }}
               className="px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white shadow-sm transition whitespace-nowrap"
             >
               {lang === 'id' ? 'Mulai Gratis' : 'Start Free'}
@@ -1083,6 +1086,9 @@ export function LandingPage() {
           </p>
           <Link
             href="/login"
+            onClick={() => {
+              (window as unknown as { amexSeo?: { track?: (e: string) => void } }).amexSeo?.track?.('klik_daftar');
+            }}
             className="px-7 py-3 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium inline-flex items-center gap-2 transition shadow-lg"
           >
             {lang === 'id' ? 'Mulai Gratis Sekarang' : 'Start Free Now'}

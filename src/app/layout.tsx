@@ -139,6 +139,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <script async src="https://amexseo.my.id/analytics.js" data-site="amexseo.my.id" />
       </head>
       <body className="min-h-full apple-mesh-bg">
         <AppProvider>{children}</AppProvider>

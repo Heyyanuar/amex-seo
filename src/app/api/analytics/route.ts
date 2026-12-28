@@ -61,12 +61,17 @@ export async function GET(req: NextRequest) {
   const pageMap = new Map<string, number>();
   const deviceMap = new Map<string, number>();
   const countryMap = new Map<string, number>();
+  const eventMap = new Map<string, number>();
   const dayMap = new Map<string, { visitors: number; aiReferrals: number }>();
 
   for (const e of events) {
     const src = sourceMap.get(e.source) || { visitors: 0, isAi: e.is_ai_referral === 1 };
     src.visitors += 1;
     sourceMap.set(e.source, src);
+
+    if (e.event && e.event !== 'pageview') {
+      eventMap.set(e.event, (eventMap.get(e.event) || 0) + 1);
+    }
 
     pageMap.set(e.path, (pageMap.get(e.path) || 0) + 1);
     deviceMap.set(e.device, (deviceMap.get(e.device) || 0) + 1);
@@ -136,7 +141,14 @@ export async function GET(req: NextRequest) {
       visitors,
       share: total > 0 ? Math.round((visitors / total) * 1000) / 10 : 0,
     })),
-    events: [],
+    events: Array.from(eventMap.entries())
+      .map(([event, count]) => ({
+        event,
+        count,
+        conversionRate: total > 0 ? Math.round((count / total) * 1000) / 10 : 0,
+        delta: 0,
+      }))
+      .sort((a, b) => b.count - a.count),
   };
 
   return NextResponse.json(response);
