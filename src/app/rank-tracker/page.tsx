@@ -10,8 +10,6 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
-  LineChart,
-  Line,
 } from 'recharts';
 import {
   Plus,
@@ -21,7 +19,6 @@ import {
   Smartphone,
   ArrowUpRight,
   ArrowDownRight,
-  AlertTriangle,
   Sparkles,
   X,
   Link2,
@@ -50,7 +47,141 @@ function RankTrackerContent() {
   const [newKw, setNewKw] = useState('');
   const [newUrl, setNewUrl] = useState('/');
 
+  // Live Competitor Benchmark state (real HTML crawler comparisons, zero mock data)
+  const [compInput, setCompInput] = useState('');
+  const [compBusy, setCompBusy] = useState(false);
+  const [compError, setCompError] = useState<string | null>(null);
+  const [compRows, setCompRows] = useState<
+    {
+      domain: string;
+      isSelf: boolean;
+      healthScore: number;
+      ttfbMs: number;
+      htmlSizeKb: number;
+      issuesCount: number;
+      hasSchema: boolean;
+      h1Count: number;
+    }[]
+  >([]);
+
+  const compStorageKey = `amex_seo_competitors_${activeProject?.domain || 'default'}`;
+
+  const scanDomainRow = useCallback(async (rawDomain: string, isSelf: boolean) => {
+    const clean = rawDomain.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
+    const res = await fetch('/api/audit-live', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: `https://${clean}`, withPageSpeed: false }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json?.error || `Gagal memindai ${clean}`);
+    }
+    return {
+      domain: clean,
+      isSelf,
+      healthScore: Number(json.healthScore || 0),
+      ttfbMs: Number(json.ttfbMs || 0),
+      htmlSizeKb: Number(json.htmlSizeKb || 0),
+      issuesCount: Array.isArray(json.issues) ? json.issues.length : 0,
+      hasSchema: Boolean(json.signals?.hasSchema),
+      h1Count: Number(json.signals?.h1Count || 0),
+    };
+  }, []);
+
+  // Hydrate saved competitor list when active project changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !activeProject?.domain) return;
+    try {
+      const saved = localStorage.getItem(compStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setCompRows(parsed);
+      } else {
+        setCompRows([]);
+      }
+    } catch {
+      setCompRows([]);
+    }
+  }, [compStorageKey, activeProject?.domain]);
+
+  const handleAddCompetitor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = compInput.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
+    if (!clean || !clean.includes('.')) {
+      setCompError(lang === 'id' ? 'Masukkan domain valid, mis. kompetitor.com' : 'Enter a valid domain.');
+      return;
+    }
+    setCompBusy(true);
+    setCompError(null);
+    try {
+      const tasks: Promise<{
+        domain: string;
+        isSelf: boolean;
+        healthScore: number;
+        ttfbMs: number;
+        htmlSizeKb: number;
+        issuesCount: number;
+        hasSchema: boolean;
+        h1Count: number;
+      }>[] = [scanDomainRow(clean, false)];
+
+      const selfDomain = activeProject?.domain?.toLowerCase();
+      const hasSelf = selfDomain && compRows.some((r) => r.domain === selfDomain);
+      if (selfDomain && !hasSelf) {
+        tasks.unshift(scanDomainRow(selfDomain, true));
+      }
+
+      const fresh = await Promise.all(tasks);
+      setCompRows((prev) => {
+        const map = new Map(prev.map((r) => [r.domain, r]));
+        for (const row of fresh) map.set(row.domain, row);
+        const next = Array.from(map.values()).sort((a, b) => b.healthScore - a.healthScore);
+        try {
+          localStorage.setItem(compStorageKey, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      setCompInput('');
+      showToast(lang === 'id' ? `Kompetitor ${clean} berhasil dibandingkan!` : `Compared ${clean} live!`);
+    } catch (err) {
+      setCompError(err instanceof Error ? err.message : 'Gagal memindai domain.');
+    } finally {
+      setCompBusy(false);
+    }
+  };
+
+  const handleRemoveCompetitor = (domain: string) => {
+    setCompRows((prev) => {
+      const next = prev.filter((r) => r.domain !== domain);
+      try {
+        localStorage.setItem(compStorageKey, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   const projectId = activeProject?.id || 'default';
+
+  // Compute real Position Distribution & KPIs from connected Google Search Console queries
+  const gscQueries = gsc?.connected && Array.isArray(gsc.queries) ? gsc.queries : [];
+  const realDistribution = [
+    { bucket: '#1–3', count: gscQueries.filter((q) => q.position >= 1 && q.position <= 3.9).length, color: '#0071e3' },
+    { bucket: '#4–10', count: gscQueries.filter((q) => q.position >= 4 && q.position <= 10.9).length, color: '#34c759' },
+    { bucket: '#11–20', count: gscQueries.filter((q) => q.position >= 11 && q.position <= 20.9).length, color: '#ff9f0a' },
+    { bucket: '#21–50', count: gscQueries.filter((q) => q.position >= 21 && q.position <= 50.9).length, color: '#af52de' },
+    { bucket: '#51–100', count: gscQueries.filter((q) => q.position >= 51).length, color: '#8e8e93' },
+  ];
+  const distributionData = gscQueries.length > 0 ? realDistribution : data?.distribution || [];
+  const gscQueryMap = new Map(gscQueries.map((q) => [q.keyword.toLowerCase(), q]));
+  const avgPosDisplay =
+    gsc?.connected && gsc.summary ? `#${gsc.summary.position}` : data && data.summary.avgPosition > 0 ? `#${data.summary.avgPosition}` : '—';
+  const clicksDisplay =
+    gsc?.connected && gsc.summary ? formatNumber(gsc.summary.clicks) : data && data.summary.trafficEst > 0 ? formatNumber(data.summary.trafficEst) : '0';
+  const impressionsDisplay =
+    gsc?.connected && gsc.summary ? formatNumber(gsc.summary.impressions) : '—';
+  const ctrDisplay =
+    gsc?.connected && gsc.summary ? `${gsc.summary.ctr}%` : '—';
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -261,57 +392,41 @@ function RankTrackerContent() {
         )}
       </div>
 
-      {/* KPI Strip */}
+      {/* KPI Strip (powered by real Google Search Console when connected) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bento-card p-5">
           <div className="text-xs text-[var(--text-secondary)] mb-1">{dict.rankTracker.avgPosition}</div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tabular-nums">
-              {data ? `#${data.summary.avgPosition}` : '—'}
-            </span>
-            {data && (
-              <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
-                +{data.summary.avgPositionDelta}
+            <span className="text-3xl font-semibold tabular-nums">{avgPosDisplay}</span>
+            {gsc?.connected && (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                GSC
               </span>
             )}
           </div>
         </div>
         <div className="bento-card p-5">
-          <div className="text-xs text-[var(--text-secondary)] mb-1">{dict.rankTracker.shareOfVoice}</div>
+          <div className="text-xs text-[var(--text-secondary)] mb-1">
+            {gsc?.connected ? (lang === 'id' ? 'CTR Rata-rata' : 'Avg CTR') : dict.rankTracker.shareOfVoice}
+          </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tabular-nums">
-              {data ? `${data.summary.shareOfVoice}%` : '—'}
-            </span>
-            {data && (
-              <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
-                +{data.summary.shareOfVoiceDelta}%
-              </span>
-            )}
+            <span className="text-3xl font-semibold tabular-nums">{ctrDisplay}</span>
           </div>
         </div>
         <div className="bento-card p-5">
-          <div className="text-xs text-[var(--text-secondary)] mb-1">{dict.rankTracker.estTraffic}</div>
+          <div className="text-xs text-[var(--text-secondary)] mb-1">
+            {gsc?.connected ? (lang === 'id' ? 'Klik Organik (28h)' : 'Organic Clicks (28d)') : dict.rankTracker.estTraffic}
+          </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tabular-nums">
-              {data ? formatNumber(data.summary.trafficEst) : '—'}
-            </span>
-            <span className="text-xs text-[var(--text-tertiary)] tabular-nums">
-              ${data ? formatNumber(data.summary.trafficValueUsd) : 0}
-            </span>
+            <span className="text-3xl font-semibold tabular-nums">{clicksDisplay}</span>
           </div>
         </div>
         <div className="bento-card p-5">
-          <div className="text-xs text-[var(--text-secondary)] mb-1 flex items-center gap-1">
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-            {dict.rankTracker.cannibalization}
+          <div className="text-xs text-[var(--text-secondary)] mb-1">
+            {gsc?.connected ? (lang === 'id' ? 'Total Impresi (28h)' : 'Total Impressions') : dict.rankTracker.cannibalization}
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tabular-nums">
-              {data ? data.summary.cannibalizedCount : '—'}
-            </span>
-            <span className="text-xs text-[var(--text-tertiary)]">
-              {data ? `${data.summary.aiOverviewCount} AI Overviews` : ''}
-            </span>
+            <span className="text-3xl font-semibold tabular-nums">{impressionsDisplay}</span>
           </div>
         </div>
       </div>
@@ -321,9 +436,9 @@ function RankTrackerContent() {
         <div className="lg:col-span-5 bento-card p-5 sm:p-6">
           <h2 className="text-base font-semibold tracking-tight mb-4">{dict.rankTracker.distributionTitle}</h2>
           <div className="h-[220px] w-full">
-            {data && (
+            {distributionData.length > 0 && (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.distribution} margin={{ top: 5, right: 8, left: -24, bottom: 0 }}>
+                <BarChart data={distributionData} margin={{ top: 5, right: 8, left: -24, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(142,142,147,0.18)" vertical={false} />
                   <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} allowDecimals={false} />
@@ -336,7 +451,7 @@ function RankTrackerContent() {
                     }}
                   />
                   <Bar dataKey="count" radius={[10, 10, 0, 0]}>
-                    {data.distribution.map((entry) => (
+                    {distributionData.map((entry) => (
                       <Cell key={entry.bucket} fill={entry.color} />
                     ))}
                   </Bar>
@@ -348,13 +463,20 @@ function RankTrackerContent() {
 
         <div className="lg:col-span-7 bento-card p-5 sm:p-6">
           <h2 className="text-base font-semibold tracking-tight mb-4">{dict.rankTracker.historyTitle}</h2>
-          <div className="h-[220px] w-full">
-            {data && (
+          {gscQueries.length > 0 ? (
+            <div className="h-[220px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data.history} margin={{ top: 5, right: 12, left: -20, bottom: 0 }}>
+                <BarChart
+                  data={gscQueries.slice(0, 8).map((q) => ({
+                    name: q.keyword.length > 14 ? `${q.keyword.slice(0, 14)}…` : q.keyword,
+                    impressions: q.impressions,
+                    clicks: q.clicks,
+                  }))}
+                  margin={{ top: 5, right: 12, left: -20, bottom: 0 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(142,142,147,0.18)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
                       borderRadius: '14px',
@@ -363,32 +485,67 @@ function RankTrackerContent() {
                       fontSize: '12px',
                     }}
                   />
-                  <Line type="monotone" dataKey="shareOfVoice" name="SoV %" stroke="#0071e3" strokeWidth={2.5} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="avgPosition" name="Avg Pos" stroke="#34c759" strokeWidth={2.5} dot={{ r: 3 }} />
-                </LineChart>
+                  <Bar dataKey="impressions" name="Impresi" fill="#5e5ce6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="clicks" name="Klik" fill="#0071e3" radius={[6, 6, 0, 0]} />
+                </BarChart>
               </ResponsiveContainer>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="h-[220px] rounded-2xl bg-[var(--surface-subtle)] flex items-center justify-center text-xs text-[var(--text-tertiary)] text-center px-4">
+              {lang === 'id'
+                ? 'Hubungkan Google Search Console di atas untuk menampilkan grafik performa keyword asli.'
+                : 'Connect Google Search Console above to view real keyword performance charts.'}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Competitor Table */}
-      <div className="bento-card p-5 sm:p-6">
-        <h2 className="text-base font-semibold tracking-tight mb-4">{dict.rankTracker.competitorsTitle}</h2>
+      {/* Live Competitor Benchmark Table */}
+      <div className="bento-card p-5 sm:p-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight">{dict.rankTracker.competitorsTitle}</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              {lang === 'id'
+                ? 'Bandingkan skor SEO, kecepatan TTFB, ukuran HTML, dan kesiapan Schema domain Anda vs kompetitor secara langsung.'
+                : 'Compare live SEO Health Score, TTFB speed, HTML size, and Schema readiness against competitors.'}
+            </p>
+          </div>
+          <form onSubmit={handleAddCompetitor} className="flex items-center gap-2 w-full sm:w-auto">
+            <input
+              type="text"
+              value={compInput}
+              onChange={(e) => setCompInput(e.target.value)}
+              placeholder={lang === 'id' ? 'kompetitor.id' : 'competitor.com'}
+              className="flex-1 sm:w-[200px] px-3.5 py-2 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
+            />
+            <button
+              type="submit"
+              disabled={compBusy}
+              className="px-4 py-2 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1.5 transition disabled:opacity-60 whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              {compBusy ? (lang === 'id' ? 'Memindai...' : 'Scanning...') : lang === 'id' ? 'Bandingkan' : 'Compare'}
+            </button>
+          </form>
+        </div>
+        {compError && <p className="text-xs text-rose-500 font-medium">{compError}</p>}
+
         <div className="table-wrapper">
           <table className="text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] border-b border-[var(--border-hairline)]">
                 <th className="py-2.5 pr-4 font-medium">Domain</th>
-                <th className="py-2.5 px-3 font-medium text-right">Share of Voice</th>
-                <th className="py-2.5 px-3 font-medium text-right">{dict.rankTracker.avgPosition}</th>
-                <th className="py-2.5 px-3 font-medium text-right">Top 3</th>
-                <th className="py-2.5 px-3 font-medium text-right">Top 10</th>
-                <th className="py-2.5 pl-3 font-medium text-right">{dict.rankTracker.estTraffic}</th>
+                <th className="py-2.5 px-3 font-medium text-right">Health Score</th>
+                <th className="py-2.5 px-3 font-medium text-right">TTFB</th>
+                <th className="py-2.5 px-3 font-medium text-right">HTML Size</th>
+                <th className="py-2.5 px-3 font-medium text-right">Temuan SEO</th>
+                <th className="py-2.5 px-3 font-medium text-center">Schema GEO</th>
+                <th className="py-2.5 pl-3 font-medium text-right" />
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)]">
-              {(data?.competitors || []).map((c) => (
+              {compRows.map((c) => (
                 <tr key={c.domain} className={c.isSelf ? 'bg-[var(--accent-soft)]/50' : 'hover:bg-[var(--surface-subtle)]/50'}>
                   <td className="py-3 pr-4 font-medium">
                     {c.domain}
@@ -398,13 +555,42 @@ function RankTrackerContent() {
                       </span>
                     )}
                   </td>
-                  <td className="py-3 px-3 text-right font-semibold tabular-nums">{c.shareOfVoice}%</td>
-                  <td className="py-3 px-3 text-right tabular-nums">#{c.avgPosition}</td>
-                  <td className="py-3 px-3 text-right tabular-nums">{c.top3Count}</td>
-                  <td className="py-3 px-3 text-right tabular-nums">{c.top10Count}</td>
-                  <td className="py-3 pl-3 text-right tabular-nums">{formatNumber(c.estimatedTraffic)}</td>
+                  <td className="py-3 px-3 text-right font-semibold tabular-nums">{c.healthScore}%</td>
+                  <td className="py-3 px-3 text-right tabular-nums">{c.ttfbMs} ms</td>
+                  <td className="py-3 px-3 text-right tabular-nums">{c.htmlSizeKb} KB</td>
+                  <td className="py-3 px-3 text-right tabular-nums">{c.issuesCount}</td>
+                  <td className="py-3 px-3 text-center">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                        c.hasSchema
+                          ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+                      }`}
+                    >
+                      {c.hasSchema ? 'Ada' : 'Belum'}
+                    </span>
+                  </td>
+                  <td className="py-3 pl-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCompetitor(c.domain)}
+                      aria-label={dict.common.delete}
+                      className="p-1.5 rounded-lg text-[var(--text-tertiary)] hover:text-rose-500 hover:bg-rose-500/10 transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
                 </tr>
               ))}
+              {compRows.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-xs text-[var(--text-tertiary)]">
+                    {lang === 'id'
+                      ? 'Belum ada kompetitor ditambahkan. Masukkan domain kompetitor di atas (mis. majoo.id atau mokapos.com) lalu klik Bandingkan.'
+                      : 'No competitors yet. Enter a competitor domain above and click Compare.'}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -432,14 +618,20 @@ function RankTrackerContent() {
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
                 {(data?.keywords || []).map((kw) => {
-                  const pos = device === 'desktop' ? kw.positionDesktop : kw.positionMobile;
+                  const gscMatch = gscQueryMap.get(kw.keyword.toLowerCase());
+                  const pos = gscMatch ? gscMatch.position : device === 'desktop' ? kw.positionDesktop : kw.positionMobile;
                   const prev = device === 'desktop' ? kw.previousDesktop : kw.previousMobile;
-                  const delta = prev - pos;
+                  const delta = gscMatch ? 0 : prev - pos;
                   return (
                     <tr key={kw.id} className="hover:bg-[var(--surface-subtle)]/50 transition">
                       <td className="py-3 pr-4">
                         <div className="font-medium flex items-center gap-2">
                           <span>{kw.keyword}</span>
+                          {gscMatch && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                              GSC
+                            </span>
+                          )}
                           {kw.cannibalized && (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400">
                               {dict.rankTracker.cannibalizedBadge}
@@ -449,7 +641,7 @@ function RankTrackerContent() {
                       </td>
                       <td className="py-3 px-3 text-center">
                         <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] font-semibold text-xs tabular-nums">
-                          #{pos}
+                          {pos > 0 ? `#${pos}` : '—'}
                         </span>
                       </td>
                       <td className="py-3 px-3 text-right tabular-nums">
@@ -514,6 +706,15 @@ function RankTrackerContent() {
                     </tr>
                   );
                 })}
+                {(data?.keywords || []).length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="py-8 text-center text-xs text-[var(--text-tertiary)]">
+                      {lang === 'id'
+                        ? 'Belum ada keyword yang dilacak. Klik "+ Tambah Keyword" di kanan atas untuk mulai memantau.'
+                        : 'No tracked keywords yet. Click "+ Add Keyword" to start monitoring.'}
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
