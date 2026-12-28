@@ -175,6 +175,116 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'kenapa-strategi-seo-keyword-indonesia-berbeda-dari-pasar-global',
+    title: 'Kenapa Strategi SEO & Keyword di Indonesia Berbeda dari Pasar Global',
+    description:
+      'Menerjemahkan keyword bahasa Inggris mentah-mentah sering gagal di Indonesia. Simak cerita nyata, pola intent lokal, grafik modifier paling dicari, dan cara riset keyword lintas Asia yang tepat.',
+    category: 'Riset Keyword',
+    publishedAt: '2026-12-28',
+    readTimeMinutes: 5,
+    author: 'Tim AMEX SEO',
+    authorRole: 'SEO & AI Search Research • PT KASIO KARYA BANGSA',
+    coverImage: '/blog/keyword-strategy-indonesia-asia.jpg',
+    coverAlt: 'Ilustrasi riset keyword Indonesia dan Asia bergaya minimalis Apple dengan bola dunia kaca buram',
+    tldr: 'Strategi SEO di Indonesia tidak bisa menyalin mentah keyword global karena pengguna lokal lebih banyak mencari dengan kata kunci mobile-first, menggabungkan bahasa Indonesia & Inggris, serta memakai modifier harga/gratis/terbaik sebelum menghubungi WhatsApp atau checkout.',
+    keywords: [
+      'riset keyword Indonesia',
+      'strategi SEO Indonesia vs global',
+      'keyword explorer Asia',
+      'search intent Indonesia',
+      'SEO lokal Indonesia',
+      'AMEX SEO',
+    ],
+    sections: [
+      {
+        id: 'jebakan-terjemahan-langsung',
+        heading: 'Jebakan klasik: menerjemahkan keyword Amerika mentah-mentah',
+        paragraphs: [
+          'Banyak pemilik startup dan tim marketing di Indonesia memulai strategi SEO dengan cara yang terlihat rapi: membuka artikel SEO luar negeri, mengambil daftar keyword berbahasa Inggris, lalu menerjemahkannya satu per satu ke bahasa Indonesia.',
+          'Masalahnya, hasil di lapangan hampir selalu meleset. Traffic mungkin naik tipis, tetapi konversi nyaris nol. Contoh paling mudah adalah produk kasir digital: di Amerika orang mengetik "retail cloud POS system pricing", sementara di Indonesia calon pembeli justru mengetik "aplikasi kasir gratis untuk hp android" atau "kasir toko tanpa biaya bulanan".',
+          'Perbedaan itu bukan cuma soal bahasa — melainkan cara berpikir, kebiasaan perangkat, dan jalur membeli.',
+        ],
+      },
+      {
+        id: 'pola-pencarian-indonesia-asia',
+        heading: '3 kebiasaan pencarian unik pengguna di Indonesia & Asia',
+        paragraphs: [
+          'Saat Anda membandingkan perilaku pencarian Indonesia, Malaysia, atau Thailand dengan Amerika dan Eropa, ada tiga pola besar yang konsisten muncul:',
+        ],
+        bullets: [
+          'Campuran bahasa (Code-Switching) — pengguna mengetik gabungan kata lokal & Inggris seperti "tools SEO terbaik gratis", "download aplikasi kasir offline", atau "review software HRIS".',
+          'Dominasi mobile-first — lebih dari 70% pencarian dilakukan dari smartphone dengan layar kecil, sehingga halaman yang lambat di mobile langsung kehilangan posisi dan klik.',
+          'Modifier transaksional & perbandingan yang kuat — kata seperti "gratis", "murah", "terbaik", "rekomendasi", dan "untuk UMKM" jauh lebih sering dipakai di tahap pertimbangan.',
+        ],
+      },
+      {
+        id: 'grafik-modifier-intent-lokal',
+        heading: 'Modifier keyword mana yang paling kuat menarik klik di Indonesia?',
+        paragraphs: [
+          'Ketika menyusun klaster konten atau halaman landing page, memahami jenis modifier membantu Anda membedakan mana keyword yang sekadar mendatangkan pembaca dan mana yang benar-benar siap mencoba produk.',
+          'Berikut gambaran relatif kekuatan intent komersial & tingkat pencarian dari pola modifier yang paling sering ditemui pada riset keyword pasar Indonesia:',
+        ],
+        chart: {
+          title: 'Proporsi Minat & Kekuatan Intent Modifier Keyword di Pasar Indonesia',
+          subtitle: 'Ilustrasi pola pencarian organik lokal berdasarkan klaster intent (skala 0–100)',
+          xAxisLabel: 'Indeks Minat Lokal',
+          bars: [
+            { label: 'Modifier "Gratis / Free Trial"', value: 91, displayValue: '0.91', color: '#0071e3' },
+            { label: 'Modifier "Terbaik / Rekomendasi"', value: 84, displayValue: '0.84', color: '#5e5ce6' },
+            { label: 'Pertanyaan "Cara / Tutorial"', value: 78, displayValue: '0.78', color: '#34c759' },
+            { label: 'Modifier Perangkat "Android / HP"', value: 72, displayValue: '0.72', color: '#ff9f0a' },
+            { label: 'Modifier "Murah / Harga"', value: 66, displayValue: '0.66', color: '#ff3b30' },
+            { label: 'Perbandingan "vs / Alternatif"', value: 54, displayValue: '0.54', color: '#0071e3' },
+          ],
+          footnote: 'Kerangka riset internal AMEX SEO untuk membantu pemetaan topik & search intent.',
+        },
+        callout: {
+          title: 'Tips Konversi Cepat',
+          body: 'Keyword "gratis" memiliki volume tinggi di Indonesia, tetapi tidak harus selalu dijual langsung. Arahkan pengunjung ke alat gratis (seperti Free SEO Tools), lalu tawarkan upgrade otomatis saat mereka butuh fitur lebih lengkap.',
+        },
+      },
+      {
+        id: 'cara-riset-keyword-lintas-asia',
+        heading: 'Cara riset keyword lintas negara Asia secara praktis',
+        paragraphs: [
+          'Jika produk atau jasa Anda mulai menyasar Singapura, Malaysia, Filipina, atau Vietnam, jangan pernah menyatukan semua data ke satu daftar keyword global. Selalu pisahkan lokasi (gl) dan bahasa (hl) saat melakukan riset.',
+        ],
+        bullets: [
+          'Mulai dari Google Suggest lokal — tangkap frasa asli yang diketik manusia, bukan terjemahan kamus.',
+          'Kelompokkan berdasarkan Search Intent — pisahkan artikel edukasi (Informational), perbandingan (Commercial), dan halaman harga/daftar (Transactional).',
+          'Pantau kecepatan mobile halaman Anda — gunakan Live Site Audit karena skor LCP & CLS mobile sangat memengaruhi performa di jaringan seluler Asia.',
+          'Otomatiskan riset di aplikasi Anda — developer dapat memanggil Public API GET /api/v1/keywords?q=...&hl=id&gl=ID dengan biaya hanya Rp10 (1 kredit) per permintaan.',
+        ],
+        linkCta: {
+          label: 'Coba Keyword Explorer Lintas 28+ Negara',
+          href: '/#free-tools',
+        },
+      },
+      {
+        id: 'kesimpulan-keyword-lokal',
+        heading: 'Kesimpulan: Pahami bahasa calon pembeli, bukan bahasa kamus',
+        paragraphs: [
+          'SEO di Indonesia dan Asia bukan soal siapa yang paling banyak menulis artikel panjang, melainkan siapa yang paling tepat menangkap bahasa asli calon pembeli dan menjawabnya dengan cepat di perangkat mobile.',
+          'Dengan memisahkan riset berdasarkan negara, mengelompokkan intent dengan rapi, dan mendukung pengalaman baca yang ringan, website Anda punya peluang besar mengungguli kompetitor global yang masih memakai pola generik.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Apakah saya sebaiknya memakai keyword bahasa Indonesia atau bahasa Inggris?',
+        a: 'Untuk pasar Indonesia, gunakan kombinasi alami (code-switching) sesuai yang benar-benar muncul di Google Suggest lokal — misalnya menggabungkan istilah produk populer seperti "SEO", "POS", atau "analytics" dengan modifier Indonesia seperti "terbaik", "gratis", dan "cara".',
+      },
+      {
+        q: 'Bagaimana cara riset keyword khusus negara Indonesia atau Singapura di AMEX SEO?',
+        a: 'Buka Keyword Explorer gratis di beranda AMEX SEO, masukkan kata kunci, lalu pilih lokasi negara Asia yang ditargetkan (tersedia 28+ negara Asia & global).',
+      },
+      {
+        q: 'Apakah data Google Suggest lokal bisa diakses lewat API?',
+        a: 'Ya. Endpoint GET /api/v1/keywords?q=aplikasi+kasir&hl=id&gl=ID tersedia di AMEX SEO Public API v1 dengan biaya hanya 1 kredit (Rp10) per request.',
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
