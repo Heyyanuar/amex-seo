@@ -1,0 +1,743 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  rectSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
+import {
+  GripVertical,
+  SlidersHorizontal,
+  Save,
+  RotateCcw,
+  Eye,
+  EyeOff,
+  ArrowUpRight,
+  ArrowDownRight,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
+  Bot,
+  Activity,
+} from 'lucide-react';
+import { useApp } from './AppProvider';
+import { formatNumber } from '@/lib/export';
+import type {
+  BentoWidgetConfig,
+  RankTrackerResponse,
+  SiteAuditResponse,
+  WebAnalyticsResponse,
+  WidgetSize,
+} from '@/lib/types';
+
+const LAYOUT_KEY = 'amex_seo_bento_layout_v1';
+
+const DEFAULT_LAYOUT: BentoWidgetConfig[] = [
+  { id: 'healthScore', size: 'sm', visible: true },
+  { id: 'visitors', size: 'sm', visible: true },
+  { id: 'shareOfVoice', size: 'sm', visible: true },
+  { id: 'trackedKeywords', size: 'sm', visible: true },
+  { id: 'trafficTrend', size: 'lg', visible: true },
+  { id: 'actionPlan', size: 'md', visible: true },
+  { id: 'topKeywords', size: 'md', visible: true },
+  { id: 'aiVisibility', size: 'md', visible: true },
+  { id: 'coreWebVitals', size: 'md', visible: true },
+];
+
+const SIZE_COL_CLASS: Record<WidgetSize, string> = {
+  sm: 'col-span-12 sm:col-span-6 xl:col-span-3',
+  md: 'col-span-12 lg:col-span-6',
+  lg: 'col-span-12',
+};
+
+function SortableCard({
+  config,
+  editMode,
+  title,
+  onResize,
+  onHide,
+  children,
+}: {
+  config: BentoWidgetConfig;
+  editMode: boolean;
+  title: string;
+  onResize: (id: string, size: WidgetSize) => void;
+  onHide: (id: string) => void;
+  children: React.ReactNode;
+}) {
+  const { dict } = useApp();
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: config.id,
+    disabled: !editMode,
+  });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 40 : undefined,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`${SIZE_COL_CLASS[config.size]} ${
+        isDragging ? 'opacity-90 scale-[1.015]' : ''
+      }`}
+    >
+      <div
+        className={`bento-card h-full p-5 sm:p-6 flex flex-col relative ${
+          editMode ? 'ring-2 ring-dashed ring-[#0071e3]/45' : ''
+        }`}
+      >
+        {editMode && (
+          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--border-hairline)]">
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)] cursor-grab active:cursor-grabbing"
+              title={dict.dashboard.dragHint}
+            >
+              <GripVertical className="w-4 h-4" />
+              <span className="truncate">{title}</span>
+            </button>
+            <div className="flex items-center gap-1">
+              {(['sm', 'md', 'lg'] as WidgetSize[]).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => onResize(config.id, sz)}
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold uppercase transition ${
+                    config.size === sz
+                      ? 'bg-[#0071e3] text-white'
+                      : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {sz}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => onHide(config.id)}
+                title={dict.dashboard.hide}
+                className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-rose-500 hover:bg-rose-500/10 transition ml-1"
+              >
+                <EyeOff className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function BentoDashboard() {
+  const { dict, lang, activeProject, showToast } = useApp();
+  const [layout, setLayout] = useState<BentoWidgetConfig[]>(DEFAULT_LAYOUT);
+  const [editMode, setEditMode] = useState(false);
+
+  const [analytics, setAnalytics] = useState<WebAnalyticsResponse | null>(null);
+  const [ranks, setRanks] = useState<RankTrackerResponse | null>(null);
+  const [audit, setAudit] = useState<SiteAuditResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  // Load saved bento layout
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LAYOUT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as BentoWidgetConfig[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setLayout(parsed);
+        }
+      }
+    } catch {}
+  }, []);
+
+  // Fetch all dashboard metrics
+  useEffect(() => {
+    const projectId = activeProject?.id || 'proj-kasirku';
+    let cancelled = false;
+    setLoading(true);
+
+    Promise.all([
+      fetch(`/api/analytics?projectId=${projectId}&range=30d`).then((r) => r.json()),
+      fetch(`/api/rank-tracker?projectId=${projectId}`).then((r) => r.json()),
+      fetch(`/api/site-audit?projectId=${projectId}`).then((r) => r.json()),
+    ])
+      .then(([aData, rData, sData]) => {
+        if (cancelled) return;
+        setAnalytics(aData);
+        setRanks(rData);
+        setAudit(sData);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeProject?.id]);
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setLayout((items) => {
+      const oldIndex = items.findIndex((i) => i.id === active.id);
+      const newIndex = items.findIndex((i) => i.id === over.id);
+      return arrayMove(items, oldIndex, newIndex);
+    });
+  };
+
+  const handleResize = (id: string, size: WidgetSize) => {
+    setLayout((prev) => prev.map((w) => (w.id === id ? { ...w, size } : w)));
+  };
+
+  const handleToggleVisible = (id: string, visible: boolean) => {
+    setLayout((prev) => prev.map((w) => (w.id === id ? { ...w, visible } : w)));
+  };
+
+  const saveLayout = () => {
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    } catch {}
+    setEditMode(false);
+    showToast(dict.dashboard.layoutSaved);
+  };
+
+  const resetLayout = () => {
+    setLayout(DEFAULT_LAYOUT);
+    try {
+      localStorage.removeItem(LAYOUT_KEY);
+    } catch {}
+    showToast(dict.dashboard.layoutReset);
+  };
+
+  const visibleWidgets = layout.filter((w) => w.visible);
+  const hiddenWidgets = layout.filter((w) => !w.visible);
+
+  const widgetTitles: Record<string, string> = dict.dashboard.widgets;
+
+  const renderWidgetBody = (id: string) => {
+    if (loading || !analytics || !ranks || !audit) {
+      return <div className="h-24 rounded-2xl bg-[var(--surface-subtle)] animate-pulse" />;
+    }
+
+    switch (id) {
+      case 'healthScore': {
+        const score = audit.healthScore;
+        const color = score >= 85 ? 'text-emerald-500' : score >= 70 ? 'text-amber-500' : 'text-rose-500';
+        return (
+          <div className="flex flex-col justify-between h-full gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {widgetTitles.healthScore}
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                {audit.crawledUrls} URL
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className={`text-4xl font-semibold tracking-tight tabular-nums ${color}`}>
+                {score}%
+              </span>
+              <span className="text-xs text-[var(--text-tertiary)]">
+                {audit.counts.errors} error
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0071e3] to-emerald-500 transition-all duration-500"
+                style={{ width: `${score}%` }}
+              />
+            </div>
+            <Link
+              href="/site-audit"
+              className="text-xs font-medium text-[var(--accent-text)] inline-flex items-center gap-1 hover:underline"
+            >
+              {dict.dashboard.openAudit}
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        );
+      }
+
+      case 'visitors':
+        return (
+          <div className="flex flex-col justify-between h-full gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {widgetTitles.visitors}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {analytics.liveVisitors} {dict.common.live}
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                {formatNumber(analytics.summary.uniqueVisitors)}
+              </span>
+              <span className="inline-flex items-center text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
+                <ArrowUpRight className="w-3.5 h-3.5" />
+                {analytics.summary.deltaVisitors}%
+              </span>
+            </div>
+            <div className="text-xs text-[var(--text-tertiary)]">
+              {dict.dashboard.aiTraffic}:{' '}
+              <span className="font-medium text-[var(--text-primary)] tabular-nums">
+                {analytics.summary.aiTrafficShare}%
+              </span>
+            </div>
+            <Link
+              href="/analytics"
+              className="text-xs font-medium text-[var(--accent-text)] inline-flex items-center gap-1 hover:underline"
+            >
+              {dict.dashboard.openAnalytics}
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        );
+
+      case 'shareOfVoice':
+        return (
+          <div className="flex flex-col justify-between h-full gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {widgetTitles.shareOfVoice}
+              </span>
+              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
+                +{ranks.summary.shareOfVoiceDelta}%
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                {ranks.summary.shareOfVoice}%
+              </span>
+              <span className="text-xs text-[var(--text-tertiary)]">
+                Top 10
+              </span>
+            </div>
+            <div className="text-xs text-[var(--text-tertiary)]">
+              {dict.dashboard.avgPosition}:{' '}
+              <span className="font-medium text-[var(--text-primary)] tabular-nums">
+                #{ranks.summary.avgPosition}
+              </span>
+            </div>
+            <Link
+              href="/rank-tracker"
+              className="text-xs font-medium text-[var(--accent-text)] inline-flex items-center gap-1 hover:underline"
+            >
+              {dict.dashboard.openRank}
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        );
+
+      case 'trackedKeywords':
+        return (
+          <div className="flex flex-col justify-between h-full gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {widgetTitles.trackedKeywords}
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--accent-soft)] text-[var(--accent-text)] tabular-nums">
+                {ranks.summary.aiOverviewCount} AI
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                {ranks.keywords.length}
+              </span>
+              <span className="text-xs text-[var(--text-tertiary)]">
+                {ranks.summary.cannibalizedCount} {dict.rankTracker.cannibalization.toLowerCase()}
+              </span>
+            </div>
+            <div className="text-xs text-[var(--text-tertiary)]">
+              {dict.rankTracker.estTraffic}:{' '}
+              <span className="font-medium text-[var(--text-primary)] tabular-nums">
+                {formatNumber(ranks.summary.trafficEst)}/mo
+              </span>
+            </div>
+            <Link
+              href="/keywords"
+              className="text-xs font-medium text-[var(--accent-text)] inline-flex items-center gap-1 hover:underline"
+            >
+              {dict.dashboard.openKeywords}
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        );
+
+      case 'trafficTrend':
+        return (
+          <div className="flex flex-col gap-4 h-full">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-semibold tracking-tight">{widgetTitles.trafficTrend}</h3>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {activeProject?.domain} • {dict.common.range30d}
+                </p>
+              </div>
+              <div className="flex items-center gap-4 text-xs">
+                <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#0071e3]" />
+                  {dict.analytics.uniqueVisitors}
+                </span>
+                <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-violet-500" />
+                  AI Search
+                </span>
+              </div>
+            </div>
+            <div className="h-[250px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={analytics.timeseries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="gradVisitors" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0071e3" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#0071e3" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gradAi" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#af52de" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#af52de" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(142,142,147,0.18)" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: '14px',
+                      border: '1px solid rgba(142,142,147,0.2)',
+                      background: 'var(--surface-elevated)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Area type="monotone" dataKey="visitors" stroke="#0071e3" strokeWidth={2.5} fill="url(#gradVisitors)" />
+                  <Area type="monotone" dataKey="aiReferrals" stroke="#af52de" strokeWidth={2} fill="url(#gradAi)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        );
+
+      case 'actionPlan': {
+        const topIssues = audit.issues.filter((i) => !i.fixed).slice(0, 3);
+        return (
+          <div className="flex flex-col gap-4 h-full">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#0071e3]" />
+                <h3 className="text-base font-semibold tracking-tight">{widgetTitles.actionPlan}</h3>
+              </div>
+              <Link href="/site-audit" className="text-xs font-medium text-[var(--accent-text)] hover:underline">
+                {dict.common.viewAll}
+              </Link>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed p-3.5 rounded-2xl bg-[var(--accent-soft)]">
+              {lang === 'id' ? audit.summaryRecommendationId : audit.summaryRecommendationEn}
+            </p>
+            <div className="flex flex-col gap-2.5">
+              {topIssues.length === 0 ? (
+                <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 p-3 rounded-2xl bg-emerald-500/10">
+                  <CheckCircle2 className="w-4 h-4" />
+                  {lang === 'id' ? 'Semua isu prioritas telah diselesaikan!' : 'All priority issues are marked fixed!'}
+                </div>
+              ) : (
+                topIssues.map((iss) => (
+                  <div
+                    key={iss.id}
+                    className="flex items-start justify-between gap-3 p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <AlertTriangle
+                        className={`w-4 h-4 mt-0.5 shrink-0 ${
+                          iss.severity === 'error' ? 'text-rose-500' : 'text-amber-500'
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium truncate">
+                          {lang === 'id' ? iss.titleId : iss.titleEn}
+                        </div>
+                        <div className="text-[11px] text-[var(--text-secondary)] line-clamp-1">
+                          {lang === 'id' ? iss.solutionId : iss.solutionEn}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-medium tabular-nums text-[var(--text-tertiary)] shrink-0">
+                      {iss.affectedUrls} URL
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      case 'topKeywords':
+        return (
+          <div className="flex flex-col gap-4 h-full">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-semibold tracking-tight">{widgetTitles.topKeywords}</h3>
+              <Link href="/rank-tracker" className="text-xs font-medium text-[var(--accent-text)] hover:underline">
+                {dict.common.viewAll}
+              </Link>
+            </div>
+            <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
+              {ranks.keywords.slice(0, 5).map((kw) => {
+                const delta = kw.previousDesktop - kw.positionDesktop;
+                return (
+                  <div key={kw.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium truncate">{kw.keyword}</div>
+                      <div className="text-[11px] text-[var(--text-tertiary)] truncate">{kw.rankingUrl}</div>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-xs text-[var(--text-secondary)] tabular-nums">
+                        {formatNumber(kw.volume)}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] text-xs font-semibold tabular-nums">
+                        #{kw.positionDesktop}
+                      </span>
+                      <span
+                        className={`text-xs font-medium tabular-nums inline-flex items-center w-9 justify-end ${
+                          delta > 0
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : delta < 0
+                            ? 'text-rose-500'
+                            : 'text-[var(--text-tertiary)]'
+                        }`}
+                      >
+                        {delta > 0 ? (
+                          <>
+                            <ArrowUpRight className="w-3 h-3" />
+                            {delta}
+                          </>
+                        ) : delta < 0 ? (
+                          <>
+                            <ArrowDownRight className="w-3 h-3" />
+                            {Math.abs(delta)}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'aiVisibility': {
+        const aiSources = analytics.sources.filter((s) => s.category === 'ai');
+        return (
+          <div className="flex flex-col gap-4 h-full">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bot className="w-4 h-4 text-violet-500" />
+                <h3 className="text-base font-semibold tracking-tight">{widgetTitles.aiVisibility}</h3>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-violet-500/10 text-violet-600 dark:text-violet-400 tabular-nums">
+                {analytics.summary.aiTrafficShare}% share
+              </span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {aiSources.map((src) => (
+                <div key={src.source} className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium">{src.source}</span>
+                    <span className="tabular-nums text-[var(--text-secondary)]">
+                      {formatNumber(src.visitors)} •{' '}
+                      <span className="text-emerald-600 dark:text-emerald-400">+{src.delta}%</span>
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-violet-500 to-[#0071e3]"
+                      style={{ width: `${Math.min(100, src.share * 14)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-auto pt-2 text-[11px] text-[var(--text-tertiary)] flex items-center justify-between border-t border-[var(--border-hairline)]">
+              <span>Google AI Overviews</span>
+              <span className="font-medium text-[var(--text-primary)] tabular-nums">
+                {ranks.summary.aiOverviewCount} / {ranks.keywords.length} keywords
+              </span>
+            </div>
+          </div>
+        );
+      }
+
+      case 'coreWebVitals':
+        return (
+          <div className="flex flex-col gap-4 h-full">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-emerald-500" />
+                <h3 className="text-base font-semibold tracking-tight">{widgetTitles.coreWebVitals}</h3>
+              </div>
+              <Link href="/site-audit" className="text-xs font-medium text-[var(--accent-text)] hover:underline">
+                {dict.common.viewAll}
+              </Link>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {audit.coreWebVitals.map((cwv) => {
+                const badgeClass =
+                  cwv.status === 'good'
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                    : cwv.status === 'needs_improvement'
+                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                    : 'bg-rose-500/10 text-rose-500';
+                const statusLabel =
+                  cwv.status === 'good'
+                    ? dict.siteAudit.statusGood
+                    : cwv.status === 'needs_improvement'
+                    ? dict.siteAudit.statusWarn
+                    : dict.siteAudit.statusPoor;
+                return (
+                  <div
+                    key={cwv.metric}
+                    className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-1.5"
+                  >
+                    <span className="text-[11px] font-medium text-[var(--text-tertiary)]">{cwv.metric}</span>
+                    <span className="text-xl font-semibold tracking-tight tabular-nums">
+                      {cwv.value}
+                      <span className="text-xs font-normal text-[var(--text-tertiary)] ml-0.5">{cwv.unit}</span>
+                    </span>
+                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full w-fit ${badgeClass}`}>
+                      {statusLabel}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Header & Layout Controls */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{dict.dashboard.title}</h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">{dict.dashboard.subtitle}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 no-print">
+          {editMode ? (
+            <>
+              <button
+                type="button"
+                onClick={resetLayout}
+                className="px-4 py-2 rounded-full text-xs font-medium bg-[var(--surface-card)] border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] inline-flex items-center gap-1.5 transition"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                {dict.dashboard.resetLayout}
+              </button>
+              <button
+                type="button"
+                onClick={saveLayout}
+                className="px-4 py-2 rounded-full text-xs font-medium bg-[#0071e3] text-white hover:bg-[#0077ed] inline-flex items-center gap-1.5 transition shadow-sm"
+              >
+                <Save className="w-3.5 h-3.5" />
+                {dict.dashboard.saveLayout}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setEditMode(true)}
+              className="px-4 py-2 rounded-full text-xs font-medium bg-[var(--surface-card)] border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] inline-flex items-center gap-1.5 transition shadow-sm"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              {dict.dashboard.customize}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Hidden Widgets Bar (when customizing) */}
+      {editMode && hiddenWidgets.length > 0 && (
+        <div className="bento-card p-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-[var(--text-secondary)] mr-2">
+            {dict.dashboard.hiddenWidgets}:
+          </span>
+          {hiddenWidgets.map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              onClick={() => handleToggleVisible(w.id, true)}
+              className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent-text)] inline-flex items-center gap-1.5 hover:opacity-85 transition"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              {widgetTitles[w.id]}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Drag-and-Drop Bento Grid */}
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={visibleWidgets.map((w) => w.id)} strategy={rectSortingStrategy}>
+          <div className="grid grid-cols-12 gap-4 sm:gap-5">
+            {visibleWidgets.map((w) => (
+              <SortableCard
+                key={w.id}
+                config={w}
+                editMode={editMode}
+                title={widgetTitles[w.id] || w.id}
+                onResize={handleResize}
+                onHide={(id) => handleToggleVisible(id, false)}
+              >
+                {renderWidgetBody(w.id)}
+              </SortableCard>
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+    </div>
+  );
+}
