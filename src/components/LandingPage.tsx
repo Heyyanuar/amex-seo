@@ -1159,6 +1159,12 @@ export function LandingPage() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <a
+              href="mailto:halo@amexseo.my.id"
+              className="font-medium text-[var(--accent-text)] hover:underline"
+            >
+              halo@amexseo.my.id
+            </a>
             <Link href="/privacy" className="hover:text-[var(--text-primary)] transition">
               {lang === 'id' ? 'Privasi' : 'Privacy'}
             </Link>

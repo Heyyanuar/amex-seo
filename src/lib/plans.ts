@@ -90,6 +90,38 @@ export const PLANS: PlanDefinition[] = [
   },
 ];
 
+export interface PlanLimits {
+  maxProjects: number;
+  maxKeywordsPerDay: number;
+  maxAuditsPerDay: number;
+}
+
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  free: {
+    maxProjects: 1,
+    maxKeywordsPerDay: 3,
+    maxAuditsPerDay: 3,
+  },
+  pro: {
+    maxProjects: 5,
+    maxKeywordsPerDay: Infinity,
+    maxAuditsPerDay: Infinity,
+  },
+  agency: {
+    maxProjects: 25,
+    maxKeywordsPerDay: Infinity,
+    maxAuditsPerDay: Infinity,
+  },
+};
+
+export function getPlanLimits(plan?: string | null): PlanLimits {
+  if (plan === 'agency') return PLAN_LIMITS.agency;
+  if (plan === 'pro') return PLAN_LIMITS.pro;
+  return PLAN_LIMITS.free;
+}
+
+export const SUPPORT_EMAIL = 'halo@amexseo.my.id';
+
 export function getPlan(id: string): PlanDefinition | undefined {
   if (id === 'test') {
     return {

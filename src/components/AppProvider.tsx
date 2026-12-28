@@ -9,14 +9,28 @@ import {
   signOut as firebaseSignOut,
   updateProfile,
 } from 'firebase/auth';
+import Link from 'next/link';
+import { Sparkles, X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { auth, googleProvider, isFirebaseConfigured } from '@/lib/firebase';
+import { isSuperadminEmail } from '@/lib/admin';
+import { getPlanLimits, type PlanId } from '@/lib/plans';
 import { getDict } from '@/lib/i18n';
 import type { AuthUserProfile, Language, Project, ThemePreference } from '@/lib/types';
+
+interface UpgradePrompt {
+  reasonId: string;
+  reasonEn: string;
+}
 
 interface AppContextValue {
   user: AuthUserProfile | null;
   authReady: boolean;
   isFirebaseConfigured: boolean;
+  plan: PlanId;
+  refreshPlan: () => Promise<void>;
+  consumeDailyQuota: (kind: 'keyword' | 'audit') => boolean;
+  openUpgradeModal: (reasonId: string, reasonEn: string) => void;
+  closeUpgradeModal: () => void;
   signInEmail: (email: string, password: string) => Promise<void>;
   signUpEmail: (name: string, email: string, password: string) => Promise<void>;
   signInGoogle: () => Promise<void>;
@@ -58,6 +72,64 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectIdState] = useState<string>('');
   const [toast, setToast] = useState<string | null>(null);
+  const [plan, setPlan] = useState<PlanId>('free');
+  const [upgradePrompt, setUpgradePrompt] = useState<UpgradePrompt | null>(null);
+
+  const openUpgradeModal = useCallback((reasonId: string, reasonEn: string) => {
+    setUpgradePrompt({ reasonId, reasonEn });
+  }, []);
+
+  const closeUpgradeModal = useCallback(() => {
+    setUpgradePrompt(null);
+  }, []);
+
+  const refreshPlan = useCallback(async () => {
+    if (!user?.email) {
+      setPlan('free');
+      return;
+    }
+    try {
+      const res = await fetch(`/api/billing/me?email=${encodeURIComponent(user.email)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      const next: PlanId =
+        json.plan === 'agency' ? 'agency' : json.plan === 'pro' ? 'pro' : 'free';
+      setPlan(next);
+    } catch {}
+  }, [user?.email]);
+
+  const consumeDailyQuota = useCallback(
+    (kind: 'keyword' | 'audit'): boolean => {
+      if (!user?.email || isSuperadminEmail(user.email)) return true;
+      const limits = getPlanLimits(plan);
+      const max = kind === 'keyword' ? limits.maxKeywordsPerDay : limits.maxAuditsPerDay;
+      if (!Number.isFinite(max)) return true;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const key = `amex_seo_quota_${kind}_${user.uid}`;
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? (JSON.parse(raw) as { date: string; used: number }) : { date: today, used: 0 };
+        const used = parsed.date === today ? parsed.used : 0;
+        if (used >= max) {
+          openUpgradeModal(
+            kind === 'keyword'
+              ? `Batas ${max} pencarian Keyword Explorer/hari pada paket ${plan.toUpperCase()} telah tercapai.`
+              : `Batas ${max} Live Site Audit/hari pada paket ${plan.toUpperCase()} telah tercapai.`,
+            kind === 'keyword'
+              ? `You have reached the ${max}/day Keyword Explorer limit on the ${plan.toUpperCase()} plan.`
+              : `You have reached the ${max}/day Live Site Audit limit on the ${plan.toUpperCase()} plan.`
+          );
+          return false;
+        }
+        localStorage.setItem(key, JSON.stringify({ date: today, used: used + 1 }));
+        return true;
+      } catch {
+        return true;
+      }
+    },
+    [user, plan, openUpgradeModal]
+  );
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -120,6 +192,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data?.code === 'LIMIT_REACHED') {
+          openUpgradeModal(
+            data.error ||
+              `Batas ${data.limit} proyek untuk paket ${String(data.plan || 'free').toUpperCase()} telah tercapai.`,
+            `You have reached the ${data.limit}-project limit on the ${String(data.plan || 'free').toUpperCase()} plan. Upgrade to Pro or Agency to add more websites.`
+          );
+        }
         throw new Error(data?.error || 'Failed to create project');
       }
       await refreshProjects();
@@ -127,7 +206,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setActiveProjectId(data.project.id);
       }
     },
-    [refreshProjects, setActiveProjectId, user?.email]
+    [refreshProjects, setActiveProjectId, user?.email, openUpgradeModal]
   );
 
   // Hydrate preferences (default: clean Light theme + auto-detect language via Cloudflare CF-IPCountry)
@@ -174,6 +253,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     refreshProjects();
   }, [refreshProjects]);
+
+  // Load active billing plan whenever user changes
+  useEffect(() => {
+    refreshPlan();
+  }, [refreshPlan]);
 
   // Strict Firebase Auth listener (no demo fallback)
   useEffect(() => {
@@ -255,6 +339,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         user,
         authReady,
         isFirebaseConfigured,
+        plan,
+        refreshPlan,
+        consumeDailyQuota,
+        openUpgradeModal,
+        closeUpgradeModal,
         signInEmail,
         signUpEmail,
         signInGoogle,
@@ -275,6 +364,66 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+      {upgradePrompt && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md bento-card p-6 sm:p-7 bg-[var(--surface-elevated)] shadow-2xl relative">
+            <button
+              type="button"
+              onClick={closeUpgradeModal}
+              aria-label="Close"
+              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <div className="w-11 h-11 rounded-2xl bg-[#0071e3]/12 text-[#0071e3] flex items-center justify-center mb-4">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight">
+              {lang === 'id' ? 'Upgrade ke Pro atau Agency' : 'Upgrade to Pro or Agency'}
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
+              {lang === 'id' ? upgradePrompt.reasonId : upgradePrompt.reasonEn}
+            </p>
+            <div className="mt-4 p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-2 text-xs">
+              <div className="flex items-center gap-2 font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>
+                  <strong>Pro (Rp99.000/bln):</strong>{' '}
+                  {lang === 'id' ? '5 proyek, Keyword & Audit Unlimited' : '5 projects, Unlimited Keywords & Audits'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>
+                  <strong>Agency (Rp399.000/bln):</strong>{' '}
+                  {lang === 'id' ? '25 proyek klien & prioritas support' : '25 client projects & priority support'}
+                </span>
+              </div>
+            </div>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={closeUpgradeModal}
+                className="px-4 py-2 rounded-full text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] transition"
+              >
+                {lang === 'id' ? 'Nanti Saja' : 'Maybe Later'}
+              </button>
+              <Link
+                href="/billing?plan=pro"
+                onClick={closeUpgradeModal}
+                className="px-5 py-2.5 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1.5 shadow-sm transition"
+              >
+                {lang === 'id' ? 'Lihat Paket & Bayar' : 'View Plans & Upgrade'}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
       {toast && (
         <div
           role="status"

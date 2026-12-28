@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { CreditCard, CheckCircle2, RefreshCw, ExternalLink, ShieldCheck } from 'lucide-react';
+import { CreditCard, CheckCircle2, RefreshCw, ExternalLink, ShieldCheck, Mail } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
-import { PLANS, type PlanId } from '@/lib/plans';
+import { PLANS, SUPPORT_EMAIL, type PlanId } from '@/lib/plans';
 
 interface TxItem {
   orderId: string;
@@ -341,6 +341,31 @@ function BillingContent() {
             </tbody>
           </table>
         </div>
+      </div>
+      {/* CS Contact Card */}
+      <div className="bento-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+            <Mail className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold">
+              {lang === 'id' ? 'Butuh Bantuan Pembayaran atau Upgrade?' : 'Need Help with Billing or Upgrades?'}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              {lang === 'id'
+                ? 'Tim Customer Support PT KASIO KARYA BANGSA siap membantu melalui email resmi kami.'
+                : 'Our PT KASIO KARYA BANGSA support team is ready to assist via our official email.'}
+            </p>
+          </div>
+        </div>
+        <a
+          href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Bantuan Billing AMEX SEO')}`}
+          className="px-5 py-2 rounded-full text-xs font-medium bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] border border-[var(--border-hairline)] inline-flex items-center gap-1.5 transition"
+        >
+          <Mail className="w-3.5 h-3.5" />
+          {SUPPORT_EMAIL}
+        </a>
       </div>
     </div>
   );

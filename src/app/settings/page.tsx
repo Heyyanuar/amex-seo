@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Copy, Check, Globe, Monitor, Code2 } from 'lucide-react';
+import { Copy, Check, Globe, Monitor, Code2, Mail } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
+import { SUPPORT_EMAIL } from '@/lib/plans';
 import type { ThemePreference } from '@/lib/types';
 
 function SettingsContent() {
@@ -143,6 +144,31 @@ function SettingsContent() {
             ))}
           </div>
         )}
+      </div>
+      {/* Customer Support */}
+      <div className="bento-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+            <Mail className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold tracking-tight">
+              {lang === 'id' ? 'Customer Support (CS)' : 'Customer Support'}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              {lang === 'id'
+                ? 'Ada pertanyaan seputar akun, audit SEO, atau billing? Hubungi tim kami.'
+                : 'Questions about your account, live audits, or billing? Contact our team.'}
+            </p>
+          </div>
+        </div>
+        <a
+          href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Bantuan AMEX SEO')}`}
+          className="px-5 py-2.5 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1.5 transition"
+        >
+          <Mail className="w-3.5 h-3.5" />
+          {SUPPORT_EMAIL}
+        </a>
       </div>
     </div>
   );

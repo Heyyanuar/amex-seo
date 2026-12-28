@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getD1 } from '@/lib/d1';
+import { isSuperadminEmail } from '@/lib/admin';
+import { getPlanLimits } from '@/lib/plans';
 import type { Project } from '@/lib/types';
 
 export async function GET() {
@@ -75,6 +77,31 @@ export async function POST(req: NextRequest) {
     const db = await getD1();
     if (!db) {
       return NextResponse.json({ error: 'Database D1 belum tersedia.' }, { status: 503 });
+    }
+
+    // Enforce plan-based project limit (Superadmin bypasses limits)
+    if (ownerEmail && !isSuperadminEmail(ownerEmail)) {
+      const [userRow, countRow] = await Promise.all([
+        db.prepare('SELECT plan FROM users WHERE email = ?').bind(ownerEmail).first<{ plan: string }>(),
+        db
+          .prepare('SELECT COUNT(*) as cnt FROM projects WHERE owner_email = ?')
+          .bind(ownerEmail)
+          .first<{ cnt: number }>(),
+      ]);
+      const plan = userRow?.plan || 'free';
+      const limits = getPlanLimits(plan);
+      const currentCount = Number(countRow?.cnt || 0);
+      if (currentCount >= limits.maxProjects) {
+        return NextResponse.json(
+          {
+            error: `Batas ${limits.maxProjects} proyek untuk paket ${plan.toUpperCase()} telah tercapai. Upgrade ke Pro atau Agency untuk menambah lebih banyak proyek.`,
+            code: 'LIMIT_REACHED',
+            plan,
+            limit: limits.maxProjects,
+          },
+          { status: 403 }
+        );
+      }
     }
 
     await db

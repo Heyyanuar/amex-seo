@@ -55,7 +55,7 @@ function KdPill({ kd }: { kd: number }) {
 }
 
 function KeywordsContent() {
-  const { dict, lang, activeProject, showToast } = useApp();
+  const { dict, lang, activeProject, showToast, consumeDailyQuota } = useApp();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<TimeRange>('30d');
@@ -90,6 +90,7 @@ function KeywordsContent() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
+    if (!consumeDailyQuota('keyword')) return;
     setQuery(input.trim());
   };
 

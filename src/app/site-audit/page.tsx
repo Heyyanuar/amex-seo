@@ -60,7 +60,7 @@ interface LiveAuditResult {
 }
 
 function SiteAuditContent() {
-  const { dict, lang, activeProject, refreshProjects, showToast } = useApp();
+  const { dict, lang, activeProject, refreshProjects, showToast, consumeDailyQuota } = useApp();
   const [data, setData] = useState<SiteAuditResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [recrawling, setRecrawling] = useState(false);
@@ -126,6 +126,7 @@ function SiteAuditContent() {
   const handleLiveScan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!liveUrl.trim()) return;
+    if (!consumeDailyQuota('audit')) return;
     setScanningLive(true);
     setLiveError(null);
     try {
