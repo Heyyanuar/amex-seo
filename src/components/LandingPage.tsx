@@ -1346,7 +1346,11 @@ export function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--text-tertiary)]">
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
             <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-              <Sparkles className="w-3.5 h-3.5 text-[#0071e3]" />
+              <img
+                src="/logo.jpg"
+                alt="AMEX SEO"
+                className="w-5 h-5 rounded-md object-cover shadow-sm"
+              />
               AMEX SEO © 2026
             </span>
             <span className="hidden sm:inline opacity-40">•</span>

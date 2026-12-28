@@ -39,8 +39,11 @@ export const metadata: Metadata = {
     canonical: SITE_URL,
   },
   icons: {
-    icon: '/logo.jpg',
-    apple: '/logo.jpg',
+    icon: [
+      { url: '/logo.jpg?v=2', type: 'image/jpeg' },
+    ],
+    shortcut: '/logo.jpg?v=2',
+    apple: '/logo.jpg?v=2',
   },
   openGraph: {
     title: 'AMEX SEO — SEO & AI Search Intelligence Suite untuk Indonesia & Asia',
