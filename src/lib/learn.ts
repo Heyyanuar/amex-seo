@@ -141,7 +141,47 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
     summary:
       'Cara memilih kata kunci berdasarkan volume, tingkat kesulitan (KD), intent pembeli, dan modifier lokal.',
     readTimeMinutes: 6,
-    status: 'coming_soon',
+    status: 'published',
+    tldr: 'Riset keyword yang efektif bukan sekadar mencari volume terbesar, melainkan memilih kata kunci dengan Search Intent yang sesuai produk, tingkat kesulitan (KD) realistis, dan bahasa asli calon pembeli di negara target Anda.',
+    sections: [
+      {
+        id: 'empat-jenis-search-intent',
+        heading: '4 jenis Search Intent yang wajib Anda kenal',
+        paragraphs: [
+          'Sebelum menulis satu kalimat konten pun, tanyakan: "Mengapa seseorang mengetik kata kunci ini?" Google dan mesin AI selalu mencoba mencocokkan jawaban dengan niat utama pencari:',
+        ],
+        bullets: [
+          'Informational (Belajar) — contoh: "apa itu GEO", "cara audit website gratis". Cocok untuk artikel blog & halaman Learn.',
+          'Commercial (Membandingkan) — contoh: "tools SEO terbaik Indonesia", "review aplikasi kasir". Cocok untuk halaman perbandingan.',
+          'Transactional (Siap Bertindak) — contoh: "harga AMEX SEO Pro", "daftar keyword explorer gratis". Cocok untuk halaman pricing & signup.',
+          'Navigational (Mencari Brand) — contoh: "login amexseo", "amexseo.my.id".',
+        ],
+      },
+      {
+        id: 'membaca-volume-kd-dan-rating',
+        heading: 'Cara membaca Volume, KD, dan Rating Frekuensi',
+        paragraphs: [
+          'Di AMEX SEO Keyword Explorer, setiap kata kunci dilengkapi estimasi Volume bulanan, Keyword Difficulty (KD 0–100), Organic CTR, serta rating frekuensi (Sangat Sering, Sering, Jarang).',
+          'Untuk website baru, jangan langsung mengejar keyword dengan KD 70+. Mulailah dari keyword panjang (long-tail) dengan KD rendah di bawah 35 yang punya niat jelas.',
+        ],
+        callout: {
+          title: 'Aturan Emas untuk Website Baru',
+          body: 'Lebih baik menang di peringkat 1 untuk 10 keyword spesifik (KD rendah, intent tinggi) daripada berada di halaman 4 untuk 1 keyword raksasa.',
+        },
+      },
+      {
+        id: 'fokus-lokasi-dan-modifier-lokal',
+        heading: 'Gunakan lokasi & modifier asli pasar Indonesia/Asia',
+        paragraphs: [
+          'Selalu atur lokasi negara yang dituju saat riset. Pengguna di Indonesia, Singapura, dan Malaysia sering memakai gabungan kata lokal dan Inggris (code-switching), serta modifier seperti "gratis", "murah", "terbaik", "android", dan "untuk UMKM".',
+          'Catat juga bagian pertanyaan (Questions) dari hasil riset — karena setiap pertanyaan adalah kandidat kuat untuk subjudul artikel sekaligus kutipan AI Overviews.',
+        ],
+      },
+    ],
+    practiceCta: {
+      label: 'Praktikkan: Riset di Keyword Explorer Gratis',
+      href: '/#free-tools',
+    },
   },
   {
     number: 4,
