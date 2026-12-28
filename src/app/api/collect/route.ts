@@ -100,6 +100,7 @@ export async function POST(req: NextRequest) {
     const body = rawText ? JSON.parse(rawText) : {};
     const width = Number(body?.width || 1280);
     const { source, isAiReferral } = classifyReferrer(String(body?.referrer || ''));
+    const country = (req.headers.get('cf-ipcountry') || req.headers.get('CF-IPCountry') || 'ID').toUpperCase();
     const entry: CollectedEvent = {
       site: String(body?.site || 'unknown'),
       event: String(body?.event || 'pageview'),
@@ -116,7 +117,7 @@ export async function POST(req: NextRequest) {
       try {
         await db
           .prepare(
-            'INSERT INTO analytics_events (site, event, path, source, is_ai_referral, device, ts) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO analytics_events (site, event, path, source, is_ai_referral, device, ts, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
           )
           .bind(
             entry.site,
@@ -125,7 +126,8 @@ export async function POST(req: NextRequest) {
             entry.source,
             entry.isAiReferral ? 1 : 0,
             entry.device,
-            entry.ts
+            entry.ts,
+            country
           )
           .run();
         storage = 'd1';

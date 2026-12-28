@@ -2,6 +2,23 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getD1 } from '@/lib/d1';
 import type { TimeRange, WebAnalyticsResponse } from '@/lib/types';
 
+const COUNTRY_NAMES: Record<string, string> = {
+  ID: 'Indonesia',
+  SG: 'Singapore',
+  MY: 'Malaysia',
+  US: 'United States',
+  GB: 'United Kingdom',
+  AU: 'Australia',
+  JP: 'Japan',
+  KR: 'South Korea',
+  TH: 'Thailand',
+  PH: 'Philippines',
+  VN: 'Vietnam',
+  IN: 'India',
+  DE: 'Germany',
+  NL: 'Netherlands',
+};
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const projectId = searchParams.get('projectId') || 'default';
@@ -15,13 +32,14 @@ export async function GET(req: NextRequest) {
     source: string;
     is_ai_referral: number;
     device: string;
+    country: string | null;
     ts: number;
   }[] = [];
 
   if (db) {
     try {
       const res = await db
-        .prepare('SELECT site, event, path, source, is_ai_referral, device, ts FROM analytics_events ORDER BY ts DESC LIMIT 500')
+        .prepare('SELECT site, event, path, source, is_ai_referral, device, country, ts FROM analytics_events ORDER BY ts DESC LIMIT 500')
         .all<{
           site: string;
           event: string;
@@ -29,6 +47,7 @@ export async function GET(req: NextRequest) {
           source: string;
           is_ai_referral: number;
           device: string;
+          country: string | null;
           ts: number;
         }>();
       events = res.results || [];
@@ -41,6 +60,7 @@ export async function GET(req: NextRequest) {
   const sourceMap = new Map<string, { visitors: number; isAi: boolean }>();
   const pageMap = new Map<string, number>();
   const deviceMap = new Map<string, number>();
+  const countryMap = new Map<string, number>();
   const dayMap = new Map<string, { visitors: number; aiReferrals: number }>();
 
   for (const e of events) {
@@ -50,6 +70,9 @@ export async function GET(req: NextRequest) {
 
     pageMap.set(e.path, (pageMap.get(e.path) || 0) + 1);
     deviceMap.set(e.device, (deviceMap.get(e.device) || 0) + 1);
+
+    const code = (e.country || 'ID').toUpperCase();
+    countryMap.set(code, (countryMap.get(code) || 0) + 1);
 
     const day = new Date(e.ts).toISOString().slice(5, 10);
     const d = dayMap.get(day) || { visitors: 0, aiReferrals: 0 };
@@ -100,7 +123,14 @@ export async function GET(req: NextRequest) {
       }))
       .sort((a, b) => b.visitors - a.visitors)
       .slice(0, 10),
-    countries: [],
+    countries: Array.from(countryMap.entries())
+      .map(([code, visitors]) => ({
+        country: COUNTRY_NAMES[code] || code,
+        code,
+        visitors,
+        share: total > 0 ? Math.round((visitors / total) * 1000) / 10 : 0,
+      }))
+      .sort((a, b) => b.visitors - a.visitors),
     devices: Array.from(deviceMap.entries()).map(([device, visitors]) => ({
       device,
       visitors,
