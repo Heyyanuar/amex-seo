@@ -17,6 +17,15 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const getNextPath = () => {
+    if (typeof window === 'undefined') return '/';
+    const raw = new URLSearchParams(window.location.search).get('next');
+    if (raw && raw.startsWith('/') && !raw.startsWith('//')) {
+      return raw;
+    }
+    return '/';
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -27,7 +36,7 @@ export default function LoginPage() {
       } else {
         await signUpEmail(name, email, password);
       }
-      router.replace('/');
+      router.replace(getNextPath());
     } catch {
       setError(dict.login.errorAuth);
     } finally {
@@ -40,7 +49,7 @@ export default function LoginPage() {
     setBusy(true);
     try {
       await signInGoogle();
-      router.replace('/');
+      router.replace(getNextPath());
     } catch {
       setError(dict.login.errorAuth);
     } finally {

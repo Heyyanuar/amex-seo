@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Sparkles,
   Search,
@@ -23,7 +24,7 @@ import {
 import { useApp } from './AppProvider';
 import { formatNumber } from '@/lib/export';
 import { COUNTRY_LOCALES } from '@/lib/countries';
-import { PLANS } from '@/lib/plans';
+import { PLANS, type PlanId } from '@/lib/plans';
 import type { FrequencyRating, KeywordResearchResponse, SiteIssue } from '@/lib/types';
 
 const FREE_LIMIT_KEY = 'amex_seo_free_searches_v1';
@@ -86,7 +87,44 @@ function getRatingLabel(rating: FrequencyRating, lang: 'id' | 'en') {
 }
 
 export function LandingPage() {
-  const { lang, setLang, theme, toggleThemeQuick } = useApp();
+  const router = useRouter();
+  const { user, lang, setLang, theme, toggleThemeQuick } = useApp();
+  const [busyPlan, setBusyPlan] = useState<PlanId | null>(null);
+
+  const handleSelectPlan = async (planId: PlanId) => {
+    if (planId === 'free') {
+      (window as unknown as { amexSeo?: { track?: (e: string) => void } }).amexSeo?.track?.('klik_daftar');
+      router.push(user ? '/' : '/login');
+      return;
+    }
+    if (!user?.email) {
+      (window as unknown as { amexSeo?: { track?: (e: string) => void } }).amexSeo?.track?.('klik_daftar');
+      router.push(`/login?next=${encodeURIComponent('/billing')}`);
+      return;
+    }
+    setBusyPlan(planId);
+    try {
+      const res = await fetch('/api/billing/create-transaction', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan: planId,
+          userEmail: user.email,
+          userName: user.displayName,
+          userUid: user.uid,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.redirectUrl) {
+        window.open(json.redirectUrl, '_blank', 'noopener,noreferrer');
+      }
+      router.push('/billing');
+    } catch {
+      router.push('/billing');
+    } finally {
+      setBusyPlan(null);
+    }
+  };
 
   const [toolsOpen, setToolsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'keyword' | 'audit'>('keyword');
@@ -1035,22 +1073,28 @@ export function LandingPage() {
                   ))}
                 </ul>
               </div>
-              <Link
-                href="/login"
-                className={`w-full py-2.5 rounded-full text-sm font-medium text-center transition ${
+              <button
+                type="button"
+                disabled={busyPlan === plan.id}
+                onClick={() => handleSelectPlan(plan.id)}
+                className={`w-full py-2.5 rounded-full text-sm font-medium text-center transition disabled:opacity-60 ${
                   plan.highlighted
                     ? 'bg-[#0071e3] hover:bg-[#0077ed] text-white shadow-sm'
                     : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)]'
                 }`}
               >
-                {plan.id === 'free'
+                {busyPlan === plan.id
+                  ? lang === 'id'
+                    ? 'Membuka Midtrans...'
+                    : 'Opening Midtrans...'
+                  : plan.id === 'free'
                   ? lang === 'id'
                     ? 'Mulai Gratis'
                     : 'Start Free'
                   : lang === 'id'
                   ? `Pilih ${plan.name}`
                   : `Choose ${plan.name}`}
-              </Link>
+              </button>
             </div>
           ))}
         </div>

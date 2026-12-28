@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Settings,
   KeyRound,
+  CreditCard,
   Crown,
   LogOut,
   Moon,
@@ -105,6 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/rank-tracker', label: dict.nav.rankTracker, icon: TrendingUp },
     { href: '/site-audit', label: dict.nav.siteAudit, icon: ShieldCheck },
     { href: '/developers', label: 'API Keys', icon: KeyRound },
+    { href: '/billing', label: 'Billing', icon: CreditCard },
     ...(isSuperadminEmail(user.email)
       ? [{ href: '/admin', label: 'Superadmin', icon: Crown }]
       : []),
