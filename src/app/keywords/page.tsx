@@ -54,6 +54,8 @@ function KdPill({ kd }: { kd: number }) {
   );
 }
 
+const KW_SESSION_KEY = 'amex_seo_last_kw_state_v1';
+
 function KeywordsContent() {
   const { dict, lang, activeProject, showToast, consumeDailyQuota } = useApp();
   const [input, setInput] = useState('');
@@ -65,6 +67,28 @@ function KeywordsContent() {
   const [data, setData] = useState<KeywordResearchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [trackedSet, setTrackedSet] = useState<Set<string>>(new Set());
+  const skipNextFetchRef = React.useRef(false);
+
+  // Restore last keyword search within the current browser tab when switching sidebar pages
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(KW_SESSION_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as {
+        input?: string;
+        query?: string;
+        range?: TimeRange;
+        data?: KeywordResearchResponse;
+      };
+      if (saved.query && saved.data) {
+        skipNextFetchRef.current = true;
+        setInput(saved.input || saved.query);
+        setQuery(saved.query);
+        if (saved.range) setRange(saved.range);
+        setData(saved.data);
+      }
+    } catch {}
+  }, []);
 
   const fetchKeywords = useCallback(async (q: string, r: TimeRange, l: string) => {
     if (!q.trim()) {
@@ -77,6 +101,12 @@ function KeywordsContent() {
       const res = await fetch(`/api/keywords?q=${encodeURIComponent(q)}&range=${r}&lang=${l}`);
       const json = (await res.json()) as KeywordResearchResponse;
       setData(json);
+      try {
+        sessionStorage.setItem(
+          KW_SESSION_KEY,
+          JSON.stringify({ input: q, query: q, range: r, data: json })
+        );
+      } catch {}
     } finally {
       setLoading(false);
     }
@@ -84,6 +114,10 @@ function KeywordsContent() {
 
   useEffect(() => {
     if (!query.trim()) return;
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      return;
+    }
     fetchKeywords(query, range, lang);
   }, [query, range, lang, fetchKeywords]);
 
