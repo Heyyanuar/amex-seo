@@ -92,6 +92,9 @@ function DevelopersContent() {
   const curlAnalyticsV1 = `curl "${baseUrl}/api/v1/analytics?site=kasio.id&days=30" \\
   -H "x-api-key: YOUR_AMEX_API_KEY"`;
 
+  const curlYoutubeV1 = `curl "${baseUrl}/api/v1/youtube-seo?q=aplikasi+kasir&region=ID" \\
+  -H "x-api-key: YOUR_AMEX_API_KEY"`;
+
   if (!isSuperadminEmail(user?.email)) {
     return (
       <div className="bento-card p-8 text-center">
@@ -289,13 +292,25 @@ function DevelopersContent() {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs font-medium">
-            <span>GET /api/v1/analytics — Cookie-Free Analytics & AI Referrals (1 credit)</span>
+            <span>GET /api/v1/analytics — Cookie-Free Analytics & Social/AI Referrals (1 credit)</span>
             <button type="button" onClick={() => copyText(curlAnalyticsV1, 'anav1')} className="text-[var(--accent-text)] inline-flex items-center gap-1">
               {copied === 'anav1' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />} Copy
             </button>
           </div>
           <pre className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-mono overflow-x-auto">
             <code>{curlAnalyticsV1}</code>
+          </pre>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span>GET /api/v1/youtube-seo — YouTube Keyword, Tags & Channel Stats (2 credits)</span>
+            <button type="button" onClick={() => copyText(curlYoutubeV1, 'ytv1')} className="text-[var(--accent-text)] inline-flex items-center gap-1">
+              {copied === 'ytv1' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />} Copy
+            </button>
+          </div>
+          <pre className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-mono overflow-x-auto">
+            <code>{curlYoutubeV1}</code>
           </pre>
         </div>
 
