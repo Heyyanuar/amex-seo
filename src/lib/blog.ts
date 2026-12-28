@@ -393,6 +393,117 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'apa-itu-aeo-answer-engine-optimization-featured-snippet-ai',
+    title: 'Apa Itu AEO (Answer Engine Optimization)? Cara Menang di Featured Snippet, Voice Search & Mesin Jawaban AI',
+    description:
+      'Pahami perbedaan SEO, AEO, dan GEO secara sederhana. Lengkap dengan grafik sinyal AEO, format jawaban langsung yang disukai Google Featured Snippet, dan checklist praktis untuk website Indonesia.',
+    category: 'AI Search & GEO',
+    publishedAt: '2026-12-28',
+    readTimeMinutes: 5,
+    author: 'Tim AMEX SEO',
+    authorRole: 'SEO & AI Search Research • PT KASIO KARYA BANGSA',
+    coverImage: '/blog/geo-ai-search-2026.jpg',
+    coverAlt: 'Ilustrasi Answer Engine Optimization (AEO) dan voice search bergaya minimalis Apple',
+    tldr: 'AEO (Answer Engine Optimization) adalah praktik mengoptimalkan konten agar langsung dipilih sebagai jawaban instan oleh Google Featured Snippets, People Also Ask, asisten suara (Siri/Google Assistant), dan mesin penjawab AI.',
+    keywords: [
+      'apa itu AEO',
+      'Answer Engine Optimization Indonesia',
+      'perbedaan SEO AEO GEO',
+      'cara masuk Featured Snippet Google',
+      'voice search SEO',
+      'AMEX SEO',
+    ],
+    sections: [
+      {
+        id: 'era-zero-click-dan-jawaban-instan',
+        heading: 'Pengguna tidak lagi ingin menggulir — mereka ingin jawaban langsung',
+        paragraphs: [
+          'Saat seseorang bertanya ke ponselnya, "berapa lama waktu ideal LCP website?" atau mengetik "cara daftar QRIS untuk toko", mereka tidak ingin membaca tiga paragraf pembukaan yang berputar-putar. Mereka ingin jawaban tegas tepat di detik pertama.',
+          'Fenomena inilah yang melahirkan AEO (Answer Engine Optimization). Bahkan ketika pencarian berakhir tanpa klik (zero-click search), brand yang jawabannya muncul paling atas di kotak Featured Snippet atau dibacakan asisten suara tetap membangun kepercayaan tertinggi.',
+        ],
+      },
+      {
+        id: 'perbedaan-seo-aeo-geo',
+        heading: 'Bedanya SEO, AEO, dan GEO dalam satu pandangan',
+        paragraphs: [
+          'Ketiga istilah ini sering terdengar membingungkan, padahal perbedaannya sangat sederhana:',
+        ],
+        bullets: [
+          'SEO (Search Engine Optimization) — mengejar peringkat teratas daftar link biru di Google.',
+          'AEO (Answer Engine Optimization) — mengejar posisi jawaban langsung (Featured Snippet, People Also Ask, dan pencarian suara).',
+          'GEO (Generative Engine Optimization) — memastikan brand disebut dan direkomendasikan di ringkasan AI (ChatGPT, Perplexity, Gemini, Google AI Overviews).',
+        ],
+      },
+      {
+        id: 'sinyal-utama-aeo',
+        heading: 'Elemen konten yang paling disukai mesin penjawab',
+        paragraphs: [
+          'Mesin penjawab bekerja dengan memindai pola teks yang ringkas, terstruktur, dan bebas ambiguitas. Grafik di bawah menggambarkan elemen konten yang paling memengaruhi peluang halaman Anda terpilih sebagai jawaban langsung:',
+        ],
+        chart: {
+          title: 'Elemen Konten yang Paling Memengaruhi Peluang Terpilih di Answer Engine',
+          subtitle: 'Indeks efektivitas relatif (skala 0–100) untuk Featured Snippet & People Also Ask',
+          xAxisLabel: 'Kekuatan Sinyal AEO',
+          bars: [
+            { label: 'Jawaban Langsung 1–2 Kalimat (TL;DR)', value: 92, displayValue: '0.92', color: '#0071e3' },
+            { label: 'Subjudul Berbentuk Pertanyaan', value: 85, displayValue: '0.85', color: '#5e5ce6' },
+            { label: 'Schema JSON-LD FAQPage', value: 80, displayValue: '0.80', color: '#34c759' },
+            { label: 'Daftar Bernomor / Bullet Rapi', value: 76, displayValue: '0.76', color: '#ff9f0a' },
+            { label: 'Bahasa Alami (Ramah Voice Search)', value: 68, displayValue: '0.68', color: '#ff3b30' },
+          ],
+          footnote: 'Ilustrasi kerangka evaluasi struktur AEO internal AMEX SEO.',
+        },
+        callout: {
+          title: 'Rumus AEO Paling Sederhana',
+          body: 'Gunakan pertanyaan asli pengguna sebagai H2/H3, jawab langsung dalam 40–55 kata tepat di bawahnya, lalu lanjutkan dengan penjelasan detail atau contoh nyata.',
+        },
+      },
+      {
+        id: 'empat-langkah-menerapkan-aeo',
+        heading: '4 langkah praktis menerapkan AEO di website Anda',
+        paragraphs: [
+          'Anda tidak perlu membuat website baru. Cukup perbaiki halaman dan artikel yang sudah ada dengan empat langkah ringan berikut:',
+        ],
+        bullets: [
+          'Ambil pertanyaan asli dari Keyword Explorer — buka tab Questions untuk melihat kalimat pertanyaan yang paling sering diketik pengguna Indonesia.',
+          'Tambahkan kotak Ringkasan Cepat (TL;DR) di awal artikel agar pembaca dan bot langsung menangkap inti jawaban.',
+          'Pasang Schema JSON-LD FAQPage — memudahkan Google dan AI membaca pasangan pertanyaan serta jawaban tanpa menebak.',
+          'Jaga kecepatan mobile & Core Web Vitals lewat Live Site Audit agar halaman Anda layak tampil di posisi nol Google.',
+        ],
+        linkCta: {
+          label: 'Cari Pertanyaan Google di Keyword Explorer Gratis',
+          href: '/#free-tools',
+        },
+      },
+      {
+        id: 'kesimpulan-aeo',
+        heading: 'Kesimpulan: Jadilah jawaban terjelas di niche Anda',
+        paragraphs: [
+          'Di era pencarian modern, menulis artikel paling panjang tidak lagi menjamin kemenangan. Halaman yang paling cepat memberi jawaban jernih, terstruktur, dan jujur adalah yang akan selalu dipilih Google Featured Snippet, asisten suara, maupun AI Search.',
+          'Gabungkan praktik AEO ini bersama kurikulum 6 bab di AMEX SEO Learn untuk membangun fondasi trafik organik yang kokoh di Indonesia dan Asia.',
+        ],
+        linkCta: {
+          label: 'Pelajari Dasar SEO & GEO Lengkap di AMEX SEO Learn',
+          href: '/learn',
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: 'Apakah AEO cocok untuk website bisnis kecil atau UMKM?',
+        a: 'Sangat cocok. Website bisnis kecil justru lebih mudah memenangkan pertanyaan spesifik (long-tail) di Featured Snippet dan People Also Ask dibanding bersaing di kata kunci umum.',
+      },
+      {
+        q: 'Berapa panjang ideal jawaban langsung untuk Featured Snippet?',
+        a: 'Idealnya 1–2 kalimat padat sekitar 40–55 kata tepat di bawah subjudul berbentuk pertanyaan, lalu dilengkapi bullet atau contoh di paragraf berikutnya.',
+      },
+      {
+        q: 'Apakah AMEX SEO mendukung optimasi SEO, AEO, dan GEO sekaligus?',
+        a: 'Ya. Keyword Explorer menyediakan daftar pertanyaan Google, Live Site Audit memeriksa struktur teknis & PageSpeed, sementara halaman Blog & Learn otomatis menggunakan kotak TL;DR dan schema FAQPage JSON-LD.',
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
