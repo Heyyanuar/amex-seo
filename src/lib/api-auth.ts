@@ -2,16 +2,28 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getD1, sha256Hex } from '@/lib/d1';
 
 /**
- * Optional API key guard for Public API endpoints with weighted credit cost.
- * - If no `x-api-key` header is present on legacy internal routes, allows internal UI calls.
- * - Pass `requireKey: true` for `/api/v1/*` endpoints (or allow internal testing without key? Better: validate whenever present).
+ * API key guard for Public API endpoints with weighted credit cost.
+ * - Pass `requireKey = true` for `/api/v1/*` so nobody can call them without a valid `x-api-key`.
+ * - Legacy internal routes (`/api/audit-live`, `/api/cluster`) keep `requireKey = false` so the dashboard still works.
  */
 export async function validateApiKeyIfPresent(
   req: NextRequest,
-  cost = 1
+  cost = 1,
+  requireKey = false
 ): Promise<{ ok: true; keyId?: string } | { ok: false; response: NextResponse }> {
   const rawKey = req.headers.get('x-api-key')?.trim();
-  if (!rawKey) return { ok: true };
+  if (!rawKey) {
+    if (requireKey) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: 'Missing required header: x-api-key.' },
+          { status: 401 }
+        ),
+      };
+    }
+    return { ok: true };
+  }
 
   const db = await getD1();
   if (!db) {

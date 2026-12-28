@@ -10,7 +10,7 @@ const AI_BOTS = ['GPTBot', 'PerplexityBot', 'ClaudeBot', 'Google-Extended', 'CCB
  * and recorded AI referral hits in Cloudflare D1 analytics_events.
  */
 export async function POST(req: NextRequest) {
-  const keyCheck = await validateApiKeyIfPresent(req, 3);
+  const keyCheck = await validateApiKeyIfPresent(req, 3, true);
   if (!keyCheck.ok) return keyCheck.response;
 
   try {

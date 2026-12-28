@@ -10,7 +10,7 @@ const SOCIAL_SOURCES = ['Threads', 'Instagram', 'TikTok', 'YouTube', 'Facebook']
  * YouTube, Facebook), top countries, and custom events for a site domain.
  */
 export async function GET(req: NextRequest) {
-  const keyCheck = await validateApiKeyIfPresent(req, 1);
+  const keyCheck = await validateApiKeyIfPresent(req, 1, true);
   if (!keyCheck.ok) return keyCheck.response;
 
   const { searchParams } = new URL(req.url);

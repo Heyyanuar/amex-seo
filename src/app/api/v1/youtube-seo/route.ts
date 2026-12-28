@@ -22,7 +22,7 @@ async function getYoutubeApiKey(): Promise<string> {
  * - ?handle=@namachannel         → Channel subscribers, total views, and video count
  */
 export async function GET(req: NextRequest) {
-  const keyCheck = await validateApiKeyIfPresent(req, 2);
+  const keyCheck = await validateApiKeyIfPresent(req, 2, true);
   if (!keyCheck.ok) return keyCheck.response;
 
   const apiKey = await getYoutubeApiKey();

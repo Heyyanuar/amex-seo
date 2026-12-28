@@ -6,7 +6,7 @@ import { validateApiKeyIfPresent } from '@/lib/api-auth';
  * Fetches live Google Autocomplete suggestions + related questions for Indonesia & Asia locales.
  */
 export async function GET(req: NextRequest) {
-  const keyCheck = await validateApiKeyIfPresent(req, 1);
+  const keyCheck = await validateApiKeyIfPresent(req, 1, true);
   if (!keyCheck.ok) return keyCheck.response;
 
   const { searchParams } = new URL(req.url);
