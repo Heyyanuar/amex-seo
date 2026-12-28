@@ -427,6 +427,12 @@ export function LandingPage() {
               >
                 {lang === 'id' ? 'Harga' : 'Pricing'}
               </a>
+              <Link
+                href="/blog"
+                className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
+              >
+                Blog
+              </Link>
               <a
                 href="#faq"
                 className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
@@ -1361,6 +1367,9 @@ export function LandingPage() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <Link href="/blog" className="hover:text-[var(--text-primary)] transition">
+              Blog
+            </Link>
             <a href="#public-api" className="hover:text-[var(--text-primary)] transition">
               Public API
             </a>
