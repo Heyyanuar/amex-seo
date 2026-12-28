@@ -14,14 +14,15 @@ import {
   Globe,
   Sun,
   Moon,
-  LayoutGrid,
   Bot,
-  KeyRound,
   Activity,
   RefreshCw,
+  CheckCircle2,
+  Zap,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { formatNumber } from '@/lib/export';
+import { COUNTRY_LOCALES } from '@/lib/countries';
 import type { FrequencyRating, KeywordResearchResponse, SiteIssue } from '@/lib/types';
 
 const FREE_LIMIT_KEY = 'amex_seo_free_searches_v1';
@@ -52,15 +53,7 @@ interface LiveAuditPreview {
   issues: SiteIssue[];
 }
 
-function RingGauge({
-  value,
-  color,
-  size = 44,
-}: {
-  value: number;
-  color: string;
-  size?: number;
-}) {
+function RingGauge({ value, color, size = 44 }: { value: number; color: string; size?: number }) {
   const clamped = Math.max(0, Math.min(100, value));
   const r = 18;
   const circ = 2 * Math.PI * r;
@@ -97,26 +90,22 @@ export function LandingPage() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'keyword' | 'audit'>('keyword');
 
-  // Keyword Explorer state
-  const [kwInput, setKwInput] = useState('aplikasi kasir');
-  const [locale, setLocale] = useState<'id' | 'en'>(lang);
+  // Empty keyword input by default (no auto-search)
+  const [kwInput, setKwInput] = useState('');
+  const [countryCode, setCountryCode] = useState('ID');
   const [kwLoading, setKwLoading] = useState(false);
   const [kwResult, setKwResult] = useState<KeywordResearchResponse | null>(null);
   const [remaining, setRemaining] = useState<number>(MAX_DAILY_FREE);
 
-  // Live Site Audit state
-  const [auditUrl, setAuditUrl] = useState('https://example.com');
+  // Live Site Audit state (empty input by default)
+  const [auditUrl, setAuditUrl] = useState('');
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditResult, setAuditResult] = useState<LiveAuditPreview | null>(null);
   const [auditError, setAuditError] = useState<string | null>(null);
 
-  const prefersDark =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+  const isDark = theme === 'dark';
 
-  useEffect(() => {
-    setLocale(lang);
-  }, [lang]);
+  const selectedCountry = COUNTRY_LOCALES.find((c) => c.code === countryCode) || COUNTRY_LOCALES[0];
 
   // Hydrate daily search quota
   useEffect(() => {
@@ -134,14 +123,6 @@ export function LandingPage() {
       setRemaining(MAX_DAILY_FREE);
     } catch {}
   }, []);
-
-  // Load initial preview result for "aplikasi kasir" without consuming quota
-  useEffect(() => {
-    fetch(`/api/keywords?q=${encodeURIComponent('aplikasi kasir')}&range=30d&lang=${lang}`)
-      .then((r) => r.json())
-      .then((json: KeywordResearchResponse) => setKwResult(json))
-      .catch(() => {});
-  }, [lang]);
 
   const consumeSearch = (): boolean => {
     const today = new Date().toISOString().slice(0, 10);
@@ -169,7 +150,7 @@ export function LandingPage() {
     setKwLoading(true);
     try {
       const res = await fetch(
-        `/api/keywords?q=${encodeURIComponent(kwInput.trim())}&range=30d&lang=${locale}`
+        `/api/keywords?q=${encodeURIComponent(kwInput.trim())}&range=30d&lang=${selectedCountry.lang}`
       );
       const json = (await res.json()) as KeywordResearchResponse;
       setKwResult(json);
@@ -178,9 +159,9 @@ export function LandingPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tool: 'keyword_explorer',
-          target: kwInput.trim(),
+          target: `${kwInput.trim()} (${countryCode})`,
           userEmail: 'guest',
-          locale,
+          locale: countryCode,
         }),
       }).catch(() => {});
     } finally {
@@ -240,9 +221,51 @@ export function LandingPage() {
       : 'Low';
   const kdColor = kdValue >= 55 ? '#ff3b30' : kdValue >= 35 ? '#ff9f0a' : '#34c759';
 
+  const asiaCountries = COUNTRY_LOCALES.filter((c) => c.region === 'asia');
+  const globalCountries = COUNTRY_LOCALES.filter((c) => c.region === 'global');
+
+  const faqs =
+    lang === 'id'
+      ? [
+          {
+            q: 'Apa itu AMEX SEO dan mengapa cocok untuk Indonesia & Asia?',
+            a: 'AMEX SEO adalah platform SEO dan GEO (Generative Engine Optimization) modern yang dioptimalkan untuk bisnis, kreator, dan agensi di Indonesia serta Asia. Infrastruktur kami berjalan di Cloudflare edge APAC dengan latensi rendah, pilihan lokasi riset negara Asia hingga global, serta dukungan antarmuka Indonesia & Inggris.',
+          },
+          {
+            q: 'Apakah AMEX SEO bisa mendeteksi trafik dari ChatGPT, Perplexity, dan AI Overviews?',
+            a: 'Ya. Web Analytics cookie-free kami secara otomatis mengenali referral dari ChatGPT, Perplexity, Gemini, Claude, dan Copilot, sementara Rank Tracker memantau kemunculan Google AI Overviews.',
+          },
+          {
+            q: 'Apakah Live Site Audit di AMEX SEO menggunakan data asli?',
+            a: 'Ya. Setiap pemindaian Live Site Audit langsung membaca HTML halaman asli Anda dan mengambil skor Performance, SEO, LCP, CLS, serta INP langsung dari Google PageSpeed Insights API.',
+          },
+          {
+            q: 'Apakah saya bisa mencoba AMEX SEO secara gratis?',
+            a: 'Tentu. Pengunjung dapat langsung mencoba Keyword Explorer dan Live Site Audit di halaman ini secara gratis, lalu membuat akun gratis untuk membuka seluruh data pertanyaan, clustering, dan dashboard bento.',
+          },
+        ]
+      : [
+          {
+            q: 'What is AMEX SEO and why is it built for Indonesia & Asia?',
+            a: 'AMEX SEO is a modern SEO and GEO (Generative Engine Optimization) platform built for businesses, creators, and agencies across Indonesia and Asia. Powered by Cloudflare APAC edge infrastructure, it delivers ultra-low latency, Asia-first locale targeting, and bilingual ID/EN workflows.',
+          },
+          {
+            q: 'Does AMEX SEO track traffic from ChatGPT, Perplexity, and AI Overviews?',
+            a: 'Yes. Our cookie-free Web Analytics automatically detects AI referrals from ChatGPT, Perplexity, Gemini, Claude, and Copilot, while Rank Tracker monitors Google AI Overviews.',
+          },
+          {
+            q: 'Does Live Site Audit use real Google data?',
+            a: 'Yes. Every live scan crawls your real page HTML and pulls live Performance, SEO, LCP, CLS, and INP metrics directly from the Google PageSpeed Insights API.',
+          },
+          {
+            q: 'Can I try AMEX SEO for free?',
+            a: 'Yes. Try Keyword Explorer and Live Site Audit right on this page for free, then create a free account to unlock full questions, keyword clusters, and the drag-and-drop bento dashboard.',
+          },
+        ];
+
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Floating Apple-Style Glass Navbar */}
+      {/* Slim Apple-Style Navbar (No API / No Masuk links) */}
       <header className="sticky top-0 z-40 glass-panel border-b border-[var(--border-hairline)]">
         <div className="max-w-[1200px] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
@@ -261,7 +284,7 @@ export function LandingPage() {
                   onBlur={() => setTimeout(() => setToolsOpen(false), 180)}
                   className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] inline-flex items-center gap-1 transition"
                 >
-                  {lang === 'id' ? 'Free SEO Tools' : 'Free SEO Tools'}
+                  Free SEO Tools
                   <ChevronDown className={`w-3.5 h-3.5 transition ${toolsOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {toolsOpen && (
@@ -337,12 +360,12 @@ export function LandingPage() {
               >
                 {lang === 'id' ? 'Fitur' : 'Features'}
               </a>
-              <Link
-                href="/login"
+              <a
+                href="#faq"
                 className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
               >
-                API
-              </Link>
+                FAQ
+              </a>
             </nav>
           </div>
 
@@ -374,12 +397,6 @@ export function LandingPage() {
             </button>
             <Link
               href="/login"
-              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
-            >
-              {lang === 'id' ? 'Masuk' : 'Log in'}
-            </Link>
-            <Link
-              href="/login"
               className="px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white shadow-sm transition whitespace-nowrap"
             >
               {lang === 'id' ? 'Mulai Gratis' : 'Start Free'}
@@ -393,37 +410,36 @@ export function LandingPage() {
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-xs font-medium mb-6">
           <Sparkles className="w-3.5 h-3.5" />
           {lang === 'id'
-            ? 'Intelligence Suite • Gratis Coba Tanpa Daftar'
-            : 'Intelligence Suite • Try Free, No Card Required'}
+            ? 'Platform SEO & GEO Terbaik untuk Indonesia & Asia'
+            : 'The Modern SEO & GEO Platform for Indonesia & Asia'}
         </div>
-        <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-0.035em] leading-[1.08] max-w-[820px] mx-auto">
+        <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-0.035em] leading-[1.08] max-w-[880px] mx-auto">
           {lang === 'id' ? (
             <>
-              Riset SEO & Audit Website,{' '}
+              Dominasi Google & AI Search,{' '}
               <span className="bg-gradient-to-r from-[#0071e3] via-[#5e5ce6] to-[#af52de] bg-clip-text text-transparent">
-                setajam Apple.
+                lebih cepat & jernih.
               </span>
             </>
           ) : (
             <>
-              SEO Research & Site Audits,{' '}
+              Win Google & AI Search,{' '}
               <span className="bg-gradient-to-r from-[#0071e3] via-[#5e5ce6] to-[#af52de] bg-clip-text text-transparent">
-                effortlessly clear.
+                faster and clearer.
               </span>
             </>
           )}
         </h1>
-        <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-[620px] mx-auto mt-5 leading-relaxed">
+        <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-[660px] mx-auto mt-5 leading-relaxed">
           {lang === 'id'
-            ? 'Temukan kata kunci Google, pertanyaan pengguna, skor PageSpeed asli, dan visibilitas AI Search — langsung dari satu workspace bento.'
-            : 'Discover Google keywords, user questions, real PageSpeed scores, and AI search visibility — all inside one bento workspace.'}
+            ? 'Riset keyword lintas negara Asia, audit SEO & PageSpeed real-time, analytics cookie-free, dan pantau visibilitas di ChatGPT, Perplexity, Gemini, serta AI Overviews.'
+            : 'Research keywords across Asia and global markets, run live PageSpeed site audits, track cookie-free traffic, and monitor citations in ChatGPT, Perplexity, Gemini, and AI Overviews.'}
         </p>
       </section>
 
-      {/* Interactive Dual Free SEO Tool Card (Moz-Inspired, Apple-Refined) */}
+      {/* Interactive Dual Free SEO Tool Card */}
       <section id="free-tools" className="max-w-[1040px] mx-auto px-4 sm:px-6 w-full">
         <div className="bento-card p-6 sm:p-9 shadow-xl">
-          {/* Segmented Mode Switch */}
           <div className="flex flex-col items-center gap-3 mb-6">
             <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
               <button
@@ -457,27 +473,18 @@ export function LandingPage() {
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-center mt-1">
               {activeTab === 'keyword'
                 ? lang === 'id'
-                  ? 'Pratinjau Kekuatan Keyword Explorer'
-                  : 'Preview the power of Keyword Explorer'
+                  ? 'Coba Keyword Explorer Gratis'
+                  : 'Try Keyword Explorer Free'
                 : lang === 'id'
                 ? 'Audit SEO & Kecepatan Website Secara Langsung'
                 : 'Audit Any Website Speed & SEO Live'}
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] text-center">
-              {activeTab === 'keyword'
-                ? lang === 'id'
-                  ? 'Masukkan kata kunci untuk melihat volume bulanan, organic CTR, difficulty, & saran terbaik.'
-                  : 'Enter a keyword and see top suggestions, monthly volume, organic CTR, and difficulty.'
-                : lang === 'id'
-                ? 'Didukung Live Crawler & Google PageSpeed Insights asli (LCP, CLS, INP, dan solusi perbaikan).'
-                : 'Powered by our live crawler & real Google PageSpeed Insights (LCP, CLS, INP & fixes).'}
-            </p>
           </div>
 
           {activeTab === 'keyword' ? (
             <form onSubmit={handleKeywordSubmit} className="flex flex-col items-center gap-4">
               <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div className="md:col-span-8">
+                <div className="md:col-span-7">
                   <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1.5">
                     {lang === 'id' ? 'Masukkan kata kunci *' : 'Enter a keyword *'}
                   </label>
@@ -486,21 +493,33 @@ export function LandingPage() {
                     required
                     value={kwInput}
                     onChange={(e) => setKwInput(e.target.value)}
-                    placeholder="aplikasi kasir"
+                    placeholder={lang === 'id' ? 'Contoh: aplikasi kasir, jasa seo...' : 'e.g. pos software, best seo tool...'}
                     className="w-full px-4 py-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                   />
                 </div>
-                <div className="md:col-span-4">
+                <div className="md:col-span-5">
                   <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1.5">
-                    {lang === 'id' ? 'Pilih lokasi' : 'Select locale'}
+                    {lang === 'id' ? 'Pilih negara / lokasi' : 'Select country / locale'}
                   </label>
                   <select
-                    value={locale}
-                    onChange={(e) => setLocale(e.target.value as 'id' | 'en')}
+                    value={countryCode}
+                    onChange={(e) => setCountryCode(e.target.value)}
                     className="w-full px-4 py-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                   >
-                    <option value="id">Indonesia - id-ID</option>
-                    <option value="en">United States - en-US</option>
+                    <optgroup label={lang === 'id' ? 'Asia (Fokus Utama)' : 'Asia (Primary Focus)'}>
+                      {asiaCountries.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label={lang === 'id' ? 'Global' : 'Global'}>
+                      {globalCountries.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                 </div>
               </div>
@@ -571,313 +590,440 @@ export function LandingPage() {
                     : 'Scan Live URL'}
                 </button>
               </div>
-              {auditError && (
-                <p className="text-xs text-rose-500 font-medium">{auditError}</p>
-              )}
+              {auditError && <p className="text-xs text-rose-500 font-medium">{auditError}</p>}
             </form>
           )}
         </div>
       </section>
 
-      {/* Results Section — Freemium Teaser */}
-      <section className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-12 pb-16 w-full">
-        {activeTab === 'keyword' && kwResult ? (
-          <div className="flex flex-col gap-6">
-            <div className="text-center">
-              <div className="text-xs uppercase tracking-wider text-[var(--text-tertiary)] font-medium">
-                {lang === 'id' ? 'Menampilkan hasil untuk' : 'Showing results for'}
-              </div>
-              <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-text)] mt-1">
-                {kwResult.query}
-              </div>
-            </div>
-
-            {/* 3 KPI Ring Cards (Volume, Organic CTR, Difficulty) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bento-card p-6 flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[var(--text-secondary)]">Volume</span>
-                  {mainKw && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
-                      {getRatingLabel(mainKw.rating, lang)}
-                    </span>
-                  )}
+      {/* Results Section (Only shown after user searches) */}
+      {(activeTab === 'keyword' && kwResult) || (activeTab === 'audit' && auditResult) ? (
+        <section className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-12 pb-6 w-full">
+          {activeTab === 'keyword' && kwResult ? (
+            <div className="flex flex-col gap-6">
+              <div className="text-center">
+                <div className="text-xs uppercase tracking-wider text-[var(--text-tertiary)] font-medium">
+                  {lang === 'id' ? 'Menampilkan hasil untuk' : 'Showing results for'} ({countryCode})
                 </div>
-                <div className="text-4xl font-semibold tracking-tight tabular-nums">
-                  {mainKw ? formatNumber(mainKw.volume) : '—'}
+                <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-text)] mt-1">
+                  {kwResult.query}
                 </div>
-                <p className="text-xs text-[var(--text-tertiary)]">
-                  {lang === 'id'
-                    ? 'Estimasi jumlah pencarian per bulan untuk kata kunci ini.'
-                    : 'Estimated monthly search queries for this keyword.'}
-                </p>
               </div>
 
-              <div className="bento-card p-6 flex flex-col justify-between gap-3">
-                <span className="text-sm font-medium text-[var(--text-secondary)]">Organic CTR</span>
-                <div className="flex items-center gap-3.5">
-                  <RingGauge value={organicCtr} color="#0071e3" />
-                  <span className="text-4xl font-semibold tracking-tight tabular-nums">
-                    {organicCtr}%
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--text-tertiary)]">
-                  {lang === 'id'
-                    ? 'Persentase klik yang tersedia untuk hasil organik Google.'
-                    : 'Percentage of clicks available to traditional organic results.'}
-                </p>
-              </div>
-
-              <div className="bento-card p-6 flex flex-col justify-between gap-3">
-                <span className="text-sm font-medium text-[var(--text-secondary)]">Difficulty (KD)</span>
-                <div className="flex items-center gap-3.5">
-                  <RingGauge value={kdValue} color={kdColor} />
-                  <span className="text-4xl font-semibold tracking-tight tabular-nums">
-                    {kdValue}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--surface-subtle)]">
-                    {kdLabel}
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--text-tertiary)]">
-                  {lang === 'id'
-                    ? 'Estimasi tingkat kesulitan untuk masuk peringkat 10 besar Google.'
-                    : 'Score showing how hard it is to rank in the top 10 spots.'}
-                </p>
-              </div>
-            </div>
-
-            {/* Split Suggestions: Free Top 5 vs Blurred Locked Questions */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-2">
-              <div className="lg:col-span-6 bento-card p-6 flex flex-col">
-                <h3 className="text-base font-semibold tracking-tight mb-4">
-                  Top Keyword Suggestions
-                </h3>
-                <div className="divide-y divide-[var(--border-hairline)]">
-                  <div className="pb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] font-medium">
-                    <span>Keyword</span>
-                    <span>Monthly Volume</span>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bento-card p-6 flex flex-col justify-between gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-[var(--text-secondary)]">Volume</span>
+                    {mainKw && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                        {getRatingLabel(mainKw.rating, lang)}
+                      </span>
+                    )}
                   </div>
-                  {kwResult.keywords.slice(0, 5).map((kw) => (
-                    <div key={kw.id} className="py-3 flex items-center justify-between gap-3 text-sm">
-                      <div className="min-w-0">
-                        <div className="font-medium truncate">{kw.keyword}</div>
-                        <span className="text-[10px] text-[var(--text-tertiary)]">
-                          {getRatingLabel(kw.rating, lang)}
+                  <div className="text-4xl font-semibold tracking-tight tabular-nums">
+                    {mainKw ? formatNumber(mainKw.volume) : '—'}
+                  </div>
+                  <p className="text-xs text-[var(--text-tertiary)]">
+                    {lang === 'id'
+                      ? 'Estimasi jumlah pencarian per bulan.'
+                      : 'Estimated monthly search volume.'}
+                  </p>
+                </div>
+
+                <div className="bento-card p-6 flex flex-col justify-between gap-3">
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">Organic CTR</span>
+                  <div className="flex items-center gap-3.5">
+                    <RingGauge value={organicCtr} color="#0071e3" />
+                    <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                      {organicCtr}%
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--text-tertiary)]">
+                    {lang === 'id'
+                      ? 'Persentase klik organik yang tersedia di SERP.'
+                      : 'Estimated clicks available to organic results.'}
+                  </p>
+                </div>
+
+                <div className="bento-card p-6 flex flex-col justify-between gap-3">
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">Difficulty (KD)</span>
+                  <div className="flex items-center gap-3.5">
+                    <RingGauge value={kdValue} color={kdColor} />
+                    <span className="text-4xl font-semibold tracking-tight tabular-nums">{kdValue}</span>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--surface-subtle)]">
+                      {kdLabel}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--text-tertiary)]">
+                    {lang === 'id'
+                      ? 'Tingkat kesulitan masuk 10 besar Google.'
+                      : 'Difficulty to rank in the Google top 10.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-2">
+                <div className="lg:col-span-6 bento-card p-6 flex flex-col">
+                  <h3 className="text-base font-semibold tracking-tight mb-4">Top Keyword Suggestions</h3>
+                  <div className="divide-y divide-[var(--border-hairline)]">
+                    <div className="pb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] font-medium">
+                      <span>Keyword</span>
+                      <span>Monthly Volume</span>
+                    </div>
+                    {kwResult.keywords.slice(0, 5).map((kw) => (
+                      <div key={kw.id} className="py-3 flex items-center justify-between gap-3 text-sm">
+                        <div className="min-w-0">
+                          <div className="font-medium truncate">{kw.keyword}</div>
+                          <span className="text-[10px] text-[var(--text-tertiary)]">
+                            {getRatingLabel(kw.rating, lang)}
+                          </span>
+                        </div>
+                        <span className="font-semibold tabular-nums shrink-0">
+                          {kw.volume.toLocaleString('en-US')}
                         </span>
                       </div>
-                      <span className="font-semibold tabular-nums shrink-0">
-                        {kw.volume.toLocaleString('en-US')}
-                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 bento-card p-6 relative overflow-hidden min-h-[300px] flex items-center justify-center">
+                  <div className="absolute inset-0 p-6 blur-[6px] opacity-55 select-none pointer-events-none flex flex-col gap-3">
+                    <div className="text-base font-semibold">Related Questions & Clusters</div>
+                    {kwResult.questions.slice(0, 5).map((q) => (
+                      <div
+                        key={q.id}
+                        className="flex items-center justify-between py-2.5 border-b border-[var(--border-hairline)] text-sm"
+                      >
+                        <span>{q.question}</span>
+                        <span className="tabular-nums font-semibold">{q.volume}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="relative z-10 text-center max-w-[320px] p-6 rounded-3xl bg-[var(--surface-elevated)]/92 backdrop-blur-xl border border-[var(--border-hairline)] shadow-xl flex flex-col items-center gap-3">
+                    <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
+                      <Lock className="w-5 h-5" />
                     </div>
-                  ))}
+                    <h4 className="text-base font-semibold tracking-tight leading-snug">
+                      {lang === 'id'
+                        ? 'Lihat pertanyaan terkait, cluster & Export CSV'
+                        : 'Unlock related questions, clusters & CSV export'}
+                    </h4>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      {lang === 'id'
+                        ? 'Buat akun AMEX SEO gratis untuk membuka seluruh data riset & Rank Tracker.'
+                        : 'Create a free AMEX SEO account to unlock full research & Rank Tracker.'}
+                    </p>
+                    <Link
+                      href="/login"
+                      className="mt-1 px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-sm transition"
+                    >
+                      {lang === 'id' ? 'Daftar Gratis Sekarang' : 'Sign Up Free Now'}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : auditResult ? (
+            <div className="flex flex-col gap-5">
+              <div className="text-center">
+                <div className="text-xs uppercase tracking-wider text-[var(--text-tertiary)] font-medium">
+                  {lang === 'id' ? 'Hasil scan langsung untuk' : 'Live audit results for'}
+                </div>
+                <div className="text-xl font-semibold text-[var(--accent-text)] mt-1 break-all">
+                  {auditResult.url}
                 </div>
               </div>
 
-              {/* Blurred Locked Card */}
-              <div className="lg:col-span-6 bento-card p-6 relative overflow-hidden min-h-[300px] flex items-center justify-center">
-                <div className="absolute inset-0 p-6 blur-[6px] opacity-55 select-none pointer-events-none flex flex-col gap-3">
-                  <div className="text-base font-semibold">Related Questions & Clusters</div>
-                  {kwResult.questions.slice(0, 5).map((q) => (
-                    <div
-                      key={q.id}
-                      className="flex items-center justify-between py-2.5 border-b border-[var(--border-hairline)] text-sm"
-                    >
-                      <span>{q.question}</span>
-                      <span className="tabular-nums font-semibold">{q.volume}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="relative z-10 text-center max-w-[320px] p-6 rounded-3xl bg-[var(--surface-elevated)]/92 backdrop-blur-xl border border-[var(--border-hairline)] shadow-xl flex flex-col items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
-                    <Lock className="w-5 h-5" />
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="bento-card p-5 flex items-center gap-3.5">
+                  <RingGauge value={auditResult.healthScore} color="#34c759" />
+                  <div>
+                    <div className="text-xs text-[var(--text-secondary)]">Health Score</div>
+                    <div className="text-2xl font-semibold tabular-nums">{auditResult.healthScore}%</div>
                   </div>
-                  <h4 className="text-base font-semibold tracking-tight leading-snug">
+                </div>
+                <div className="bento-card p-5 flex items-center gap-3.5">
+                  <RingGauge value={auditResult.pageSpeed?.performanceScore ?? 0} color="#0071e3" />
+                  <div>
+                    <div className="text-xs text-[var(--text-secondary)]">PageSpeed</div>
+                    <div className="text-2xl font-semibold tabular-nums">
+                      {auditResult.pageSpeed?.performanceScore ?? '—'}
+                    </div>
+                  </div>
+                </div>
+                <div className="bento-card p-5">
+                  <div className="text-xs text-[var(--text-secondary)]">LCP / CLS</div>
+                  <div className="text-2xl font-semibold tabular-nums mt-1">
+                    {auditResult.pageSpeed?.lcpMs != null
+                      ? `${(auditResult.pageSpeed.lcpMs / 1000).toFixed(2)}s`
+                      : '—'}{' '}
+                    <span className="text-sm font-normal text-[var(--text-tertiary)]">
+                      / {auditResult.pageSpeed?.cls ?? '—'}
+                    </span>
+                  </div>
+                </div>
+                <div className="bento-card p-5">
+                  <div className="text-xs text-[var(--text-secondary)]">TTFB / Status</div>
+                  <div className="text-2xl font-semibold tabular-nums mt-1">
+                    {auditResult.ttfbMs}ms{' '}
+                    <span className="text-sm font-normal text-emerald-600 dark:text-emerald-400">
+                      ({auditResult.status})
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bento-card p-6 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-semibold">
                     {lang === 'id'
-                      ? 'Lihat pertanyaan terkait, cluster & Export CSV'
-                      : 'Unlock related questions, clusters & CSV export'}
-                  </h4>
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    {lang === 'id'
-                      ? 'Buat akun AMEX SEO gratis untuk membuka seluruh data riset & fitur Rank Tracker.'
-                      : 'Create a free AMEX SEO account to unlock full keyword research & Rank Tracker.'}
-                  </p>
+                      ? `Ditemukan ${auditResult.issues.length} temuan SEO`
+                      : `Found ${auditResult.issues.length} SEO issues`}
+                  </h3>
                   <Link
                     href="/login"
-                    className="mt-1 px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium inline-flex items-center gap-1.5 shadow-sm transition"
+                    className="text-xs font-medium text-[var(--accent-text)] inline-flex items-center gap-1 hover:underline"
                   >
-                    {lang === 'id' ? 'Daftar Gratis Sekarang' : 'Sign Up Free Now'}
+                    {lang === 'id' ? 'Simpan & Pantau di Dashboard' : 'Track in Dashboard'}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
-              </div>
-            </div>
-          </div>
-        ) : activeTab === 'audit' && auditResult ? (
-          <div className="flex flex-col gap-5">
-            <div className="text-center">
-              <div className="text-xs uppercase tracking-wider text-[var(--text-tertiary)] font-medium">
-                {lang === 'id' ? 'Hasil scan langsung untuk' : 'Live audit results for'}
-              </div>
-              <div className="text-xl font-semibold text-[var(--accent-text)] mt-1 break-all">
-                {auditResult.url}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bento-card p-5 flex items-center gap-3.5">
-                <RingGauge value={auditResult.healthScore} color="#34c759" />
-                <div>
-                  <div className="text-xs text-[var(--text-secondary)]">Health Score</div>
-                  <div className="text-2xl font-semibold tabular-nums">{auditResult.healthScore}%</div>
-                </div>
-              </div>
-              <div className="bento-card p-5 flex items-center gap-3.5">
-                <RingGauge value={auditResult.pageSpeed?.performanceScore ?? 0} color="#0071e3" />
-                <div>
-                  <div className="text-xs text-[var(--text-secondary)]">PageSpeed</div>
-                  <div className="text-2xl font-semibold tabular-nums">
-                    {auditResult.pageSpeed?.performanceScore ?? '—'}
-                  </div>
-                </div>
-              </div>
-              <div className="bento-card p-5">
-                <div className="text-xs text-[var(--text-secondary)]">LCP / CLS</div>
-                <div className="text-2xl font-semibold tabular-nums mt-1">
-                  {auditResult.pageSpeed?.lcpMs != null
-                    ? `${(auditResult.pageSpeed.lcpMs / 1000).toFixed(2)}s`
-                    : '—'}{' '}
-                  <span className="text-sm font-normal text-[var(--text-tertiary)]">
-                    / {auditResult.pageSpeed?.cls ?? '—'}
-                  </span>
-                </div>
-              </div>
-              <div className="bento-card p-5">
-                <div className="text-xs text-[var(--text-secondary)]">TTFB / Status</div>
-                <div className="text-2xl font-semibold tabular-nums mt-1">
-                  {auditResult.ttfbMs}ms{' '}
-                  <span className="text-sm font-normal text-emerald-600 dark:text-emerald-400">
-                    ({auditResult.status})
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bento-card p-6 flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold">
-                  {lang === 'id'
-                    ? `Ditemukan ${auditResult.issues.length} temuan SEO`
-                    : `Found ${auditResult.issues.length} SEO issues`}
-                </h3>
-                <Link
-                  href="/login"
-                  className="text-xs font-medium text-[var(--accent-text)] inline-flex items-center gap-1 hover:underline"
-                >
-                  {lang === 'id' ? 'Simpan & Pantau di Dashboard' : 'Track in Dashboard'}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {auditResult.issues.slice(0, 4).map((iss) => (
-                  <div
-                    key={iss.id}
-                    className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
-                  >
-                    <div className="text-sm font-semibold">
-                      {lang === 'id' ? iss.titleId : iss.titleEn}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {auditResult.issues.slice(0, 4).map((iss) => (
+                    <div
+                      key={iss.id}
+                      className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
+                    >
+                      <div className="text-sm font-semibold">
+                        {lang === 'id' ? iss.titleId : iss.titleEn}
+                      </div>
+                      <p className="text-xs text-[var(--text-secondary)] mt-1">
+                        {lang === 'id' ? iss.solutionId : iss.solutionEn}
+                      </p>
                     </div>
-                    <p className="text-xs text-[var(--text-secondary)] mt-1">
-                      {lang === 'id' ? iss.solutionId : iss.solutionEn}
-                    </p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Ahrefs-Inspired Authority & Metrics Bar */}
+      <section className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-14 pb-6 w-full">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          <div className="bento-card p-5">
+            <div className="text-2xl font-semibold tracking-tight tabular-nums">28+</div>
+            <div className="text-xs text-[var(--text-secondary)] mt-1">
+              {lang === 'id' ? 'Negara Asia & Global' : 'Asia & Global Markets'}
+            </div>
           </div>
-        ) : null}
+          <div className="bento-card p-5">
+            <div className="text-2xl font-semibold tracking-tight tabular-nums">&lt; 30ms</div>
+            <div className="text-xs text-[var(--text-secondary)] mt-1">
+              {lang === 'id' ? 'Edge Cloudflare APAC' : 'Cloudflare APAC Edge'}
+            </div>
+          </div>
+          <div className="bento-card p-5">
+            <div className="text-2xl font-semibold tracking-tight tabular-nums">25K/day</div>
+            <div className="text-xs text-[var(--text-secondary)] mt-1">
+              {lang === 'id' ? 'Google PageSpeed Live' : 'Live PageSpeed Checks'}
+            </div>
+          </div>
+          <div className="bento-card p-5">
+            <div className="text-2xl font-semibold tracking-tight">Cookie-Free</div>
+            <div className="text-xs text-[var(--text-secondary)] mt-1">
+              {lang === 'id' ? 'Privasi Aman & AI Ready' : 'Privacy-First & AI Ready'}
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* Bento Features Showcase */}
-      <section id="features" className="max-w-[1120px] mx-auto px-4 sm:px-6 py-12 w-full">
-        <div className="text-center max-w-[600px] mx-auto mb-10">
-          <h2 className="text-3xl font-semibold tracking-tight">
+      {/* Ahrefs-Inspired Alternating Split Feature Sections */}
+      <section id="features" className="max-w-[1080px] mx-auto px-4 sm:px-6 py-16 flex flex-col gap-16 w-full">
+        {/* Split 1 */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 flex flex-col gap-4">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#0071e3]">
+              Keywords & GEO Intelligence
+            </span>
+            <h2 className="text-3xl font-semibold tracking-tight leading-tight">
+              {lang === 'id'
+                ? 'Temukan keyword yang dicari pasar Indonesia & Asia.'
+                : 'Find keywords your Asian & global audience actually searches.'}
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'id'
+                ? 'Bukan cuma volume — dapatkan rating frekuensi (Sangat Sering / Sering / Jarang), pertanyaan Google untuk Featured Snippet, serta clustering topik otomatis.'
+                : 'Go beyond raw volume with frequency ratings, Featured Snippet questions, and automated topic clustering built for fast content planning.'}
+            </p>
+            <ul className="flex flex-col gap-2 text-sm text-[var(--text-primary)] mt-1">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                {lang === 'id' ? 'Terms Match, Phrase Match & Questions' : 'Terms Match, Phrase Match & Questions'}
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                {lang === 'id' ? 'Tagging intent & Keyword Cluster otomatis' : 'Automated intent tagging & Keyword Clusters'}
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                {lang === 'id' ? 'Export CSV & kirim langsung ke Rank Tracker' : 'Export CSV & send directly to Rank Tracker'}
+              </li>
+            </ul>
+          </div>
+          <div className="lg:col-span-6 bento-card p-6 bg-[var(--surface-elevated)]">
+            <div className="flex items-center justify-between text-xs text-[var(--text-tertiary)] mb-4">
+              <span>AMEX SEO • Keywords Explorer</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 font-medium">
+                ID / APAC
+              </span>
+            </div>
+            <div className="flex flex-col gap-2.5">
+              {[
+                { kw: 'platform seo terbaik indonesia', vol: '12.4K', r: 'Sangat Sering', kd: '32' },
+                { kw: 'cara audit website google pagespeed', vol: '6.8K', r: 'Sering', kd: '24' },
+                { kw: 'apa itu geo generative engine optimization', vol: '3.1K', r: 'Sering', kd: '19' },
+              ].map((item) => (
+                <div
+                  key={item.kw}
+                  className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] flex items-center justify-between gap-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-medium text-[var(--text-primary)] truncate">{item.kw}</div>
+                    <span className="text-[10px] text-[var(--text-tertiary)]">{item.r}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 tabular-nums">
+                    <span className="font-semibold">{item.vol}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 font-semibold">
+                      KD {item.kd}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Split 2 (Reversed) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 order-2 lg:order-1 bento-card p-6 bg-[var(--surface-elevated)]">
+            <div className="flex items-center justify-between text-xs text-[var(--text-tertiary)] mb-4">
+              <span className="inline-flex items-center gap-1.5">
+                <Bot className="w-4 h-4 text-violet-500" />
+                AI Search Visibility
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-violet-500/12 text-violet-600 font-medium">
+                Live
+              </span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {[
+                { name: 'ChatGPT Referral', pct: 58, delta: '+68%' },
+                { name: 'Perplexity AI', pct: 36, delta: '+54%' },
+                { name: 'Google Gemini', pct: 24, delta: '+42%' },
+              ].map((src) => (
+                <div key={src.name} className="flex flex-col gap-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium">{src.name}</span>
+                    <span className="text-emerald-600 font-semibold">{src.delta}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#0071e3] to-violet-500"
+                      style={{ width: `${src.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col gap-4">
+            <span className="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+              AI Search & Cookie-Free Analytics
+            </span>
+            <h2 className="text-3xl font-semibold tracking-tight leading-tight">
+              {lang === 'id'
+                ? 'Pantau trafik dari AI Search & Google tanpa cookie.'
+                : 'Track AI Search & Google traffic without a single cookie.'}
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'id'
+                ? 'Pasang 1 baris script ringan (~2 KB) di website Anda. Data kunjungan langsung tersimpan aman di Cloudflare D1 lengkap dengan deteksi referral AI.'
+                : 'Drop one tiny (~2 KB) script onto your site. Events stream into Cloudflare D1 with zero cookies and instant AI referral attribution.'}
+            </p>
+            <ul className="flex flex-col gap-2 text-sm text-[var(--text-primary)] mt-1">
+              <li className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-violet-500 shrink-0" />
+                {lang === 'id' ? 'Tidak memperlambat Core Web Vitals' : 'Zero impact on Core Web Vitals'}
+              </li>
+              <li className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-violet-500 shrink-0" />
+                {lang === 'id' ? 'Otomatis mendeteksi ChatGPT, Perplexity & Gemini' : 'Automatic ChatGPT, Perplexity & Gemini attribution'}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* GEO-Friendly FAQ Section */}
+      <section id="faq" className="max-w-[820px] mx-auto px-4 sm:px-6 py-12 w-full">
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-center mb-8">
+          {lang === 'id' ? 'Pertanyaan yang Sering Diajukan' : 'Frequently Asked Questions'}
+        </h2>
+        <div className="flex flex-col gap-3">
+          {faqs.map((item) => (
+            <div key={item.q} className="bento-card p-5 sm:p-6">
+              <h3 className="text-sm sm:text-base font-semibold tracking-tight">{item.q}</h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
+                {item.a}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Ahrefs-Inspired High-Contrast Closing CTA */}
+      <section className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-8 pb-20 w-full">
+        <div className="rounded-[32px] bg-[#1d1d1f] text-white p-10 sm:p-14 text-center flex flex-col items-center gap-5 shadow-2xl">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight max-w-[600px]">
             {lang === 'id'
-              ? 'Lebih dari sekadar cek keyword.'
-              : 'More than a keyword checker.'}
+              ? 'Siap menaikkan trafik organik & AI Search Anda?'
+              : 'Ready to grow your organic & AI Search traffic?'}
           </h2>
-          <p className="text-sm text-[var(--text-secondary)] mt-2">
+          <p className="text-sm text-white/70 max-w-[500px]">
             {lang === 'id'
-              ? 'Masuk ke dashboard bento untuk mengelola seluruh pertumbuhan SEO website kamu.'
-              : 'Step inside the bento dashboard to orchestrate your entire SEO growth.'}
+              ? 'Gabung bersama bisnis dan agensi di Indonesia & Asia yang mengandalkan AMEX SEO.'
+              : 'Join businesses and agencies across Indonesia & Asia growing with AMEX SEO.'}
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bento-card p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0071e3]/12 text-[#0071e3] flex items-center justify-center">
-              <LayoutGrid className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold">Bento Drag & Drop</h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {lang === 'id'
-                ? 'Atur ukuran, posisi, dan visibilitas setiap widget dashboard sesuai kebutuhanmu.'
-                : 'Resize, reorder, and customize every dashboard card to match your workflow.'}
-            </p>
-          </div>
-          <div className="bento-card p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-violet-500/12 text-violet-500 flex items-center justify-center">
-              <Bot className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold">AI Search Visibility</h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {lang === 'id'
-                ? 'Lacak trafik referral dari ChatGPT, Perplexity, Gemini, dan Google AI Overviews.'
-                : 'Track referrals from ChatGPT, Perplexity, Gemini, and Google AI Overviews.'}
-            </p>
-          </div>
-          <div className="bento-card p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-500 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold">Rank Tracker</h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {lang === 'id'
-                ? 'Pantau posisi Desktop & Mobile, Share of Voice, dan deteksi kanibalisasi.'
-                : 'Monitor Desktop & Mobile positions, Share of Voice, and cannibalization.'}
-            </p>
-          </div>
-          <div className="bento-card p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/12 text-amber-500 flex items-center justify-center">
-              <KeyRound className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold">Public API & D1</h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {lang === 'id'
-                ? 'API Key ter-hash SHA-256 di Cloudflare D1 siap untuk integrasi tim & agensi.'
-                : 'SHA-256 hashed API keys backed by Cloudflare D1 for agencies and devs.'}
-            </p>
-          </div>
+          <Link
+            href="/login"
+            className="px-7 py-3 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium inline-flex items-center gap-2 transition shadow-lg"
+          >
+            {lang === 'id' ? 'Mulai Gratis Sekarang' : 'Start Free Now'}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Minimal Apple Footer */}
       <footer className="mt-auto border-t border-[var(--border-hairline)] glass-panel">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--text-tertiary)]">
           <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
             <Sparkles className="w-3.5 h-3.5 text-[#0071e3]" />
-            AMEX SEO © 2026
+            AMEX SEO © 2026 — Indonesia & Asia
           </div>
           <div className="flex items-center gap-5">
-            <Link href="/login" className="hover:text-[var(--text-primary)] transition">
-              {lang === 'id' ? 'Masuk' : 'Log in'}
-            </Link>
             <a href="#free-tools" className="hover:text-[var(--text-primary)] transition">
               Free Tools
             </a>
             <a href="#features" className="hover:text-[var(--text-primary)] transition">
               {lang === 'id' ? 'Fitur' : 'Features'}
+            </a>
+            <a href="#faq" className="hover:text-[var(--text-primary)] transition">
+              FAQ
             </a>
           </div>
         </div>

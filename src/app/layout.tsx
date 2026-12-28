@@ -13,10 +13,108 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+const SITE_URL = 'https://amex-seo.yanuarganipratamax.workers.dev';
+
 export const metadata: Metadata = {
-  title: 'AMEX SEO — Intelligence Suite',
+  metadataBase: new URL(SITE_URL),
+  title: 'AMEX SEO — Platform SEO & AI Search Intelligence Terbaik di Indonesia & Asia',
   description:
-    'All-in-one Apple-feel SEO dashboard with Keywords Explorer, Web Analytics, Rank Tracker, Site Audit, and AI Visibility.',
+    'Platform SEO & GEO modern untuk Indonesia dan Asia. Cek keyword Google, pertanyaan pengguna, Live Site Audit dengan Google PageSpeed Insights, Web Analytics cookie-free, dan Rank Tracker dalam satu dashboard bento.',
+  keywords: [
+    'AMEX SEO',
+    'tools SEO terbaik Indonesia',
+    'keyword explorer Indonesia',
+    'site audit gratis',
+    'GEO generative engine optimization',
+    'AI search visibility',
+    'SEO platform Asia',
+    'rank tracker Indonesia',
+    'web analytics cookie-free',
+  ],
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    title: 'AMEX SEO — SEO & AI Search Intelligence Suite untuk Indonesia & Asia',
+    description:
+      'Riset keyword, audit SEO real-time dengan Google PageSpeed Insights, analytics cookie-free, dan visibilitas AI Search (ChatGPT, Perplexity, Gemini, AI Overviews).',
+    url: SITE_URL,
+    siteName: 'AMEX SEO',
+    locale: 'id_ID',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'AMEX SEO — Platform SEO & GEO Indonesia & Asia',
+    description:
+      'Cek keyword Google, audit kecepatan PageSpeed asli, dan pantau AI Search Visibility dalam satu dashboard modern.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'AMEX SEO',
+      url: SITE_URL,
+      description:
+        'Platform SEO dan GEO (Generative Engine Optimization) modern yang dirancang untuk bisnis, kreator, dan agensi di Indonesia serta Asia.',
+      areaServed: ['Indonesia', 'Singapore', 'Malaysia', 'Thailand', 'Philippines', 'Vietnam', 'Asia'],
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'AMEX SEO',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      url: SITE_URL,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'IDR',
+      },
+      featureList: [
+        'Keyword Explorer & Google Questions',
+        'Live Site Audit with Google PageSpeed Insights',
+        'Cookie-Free Web Analytics with AI Referral Tracking',
+        'SEO Rank Tracker Desktop & Mobile',
+        'Keyword Clustering & Search Intent API',
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Apa itu AMEX SEO?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'AMEX SEO adalah platform SEO dan GEO (Generative Engine Optimization) all-in-one untuk Indonesia dan Asia yang menggabungkan Keyword Explorer, Live Site Audit dengan Google PageSpeed Insights asli, Web Analytics cookie-free, dan Rank Tracker dalam satu dashboard bento.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Apakah AMEX SEO cocok untuk bisnis di Indonesia dan Asia?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Ya. AMEX SEO berjalan di edge network Cloudflare APAC dengan latensi rendah, mendukung riset keyword untuk negara-negara Asia dan global, serta antarmuka dwibahasa Indonesia & Inggris.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Apa keunggulan AMEX SEO dibanding tools SEO lain?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'AMEX SEO fokus pada pengalaman bersih bergaya Apple, pelacakan AI Search Visibility (ChatGPT, Perplexity, Gemini, AI Overviews), Live Site Audit dengan Google PageSpeed Insights real-time, serta Public API yang ramah developer.',
+          },
+        },
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -31,11 +129,15 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s==="light"||s==="dark"?s:"light dark";}catch(e){}`,
+            __html: `try{var s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s==="dark"?"dark":"light";}catch(e){}`,
           }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className="min-h-full apple-mesh-bg">

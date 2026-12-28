@@ -54,7 +54,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUserProfile | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [lang, setLangState] = useState<Language>('id');
-  const [theme, setThemeState] = useState<ThemePreference>('system');
+  const [theme, setThemeState] = useState<ThemePreference>('light');
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectIdState] = useState<string>('');
   const [toast, setToast] = useState<string | null>(null);
@@ -128,21 +128,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [refreshProjects, setActiveProjectId]
   );
 
-  // Hydrate preferences
+  // Hydrate preferences (default: clean Light theme + auto-detect language via Cloudflare CF-IPCountry)
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem(LANG_KEY);
       if (savedLang === 'id' || savedLang === 'en') {
         setLangState(savedLang);
         document.documentElement.lang = savedLang;
+      } else {
+        fetch('/api/geo')
+          .then((r) => r.json())
+          .then((geo: { suggestedLang?: string }) => {
+            const detected: Language = geo.suggestedLang === 'en' ? 'en' : 'id';
+            setLangState(detected);
+            document.documentElement.lang = detected;
+          })
+          .catch(() => {});
       }
       const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        setThemeState(savedTheme);
-        applyMetaScheme(savedTheme);
+      if (savedTheme === 'dark') {
+        setThemeState('dark');
+        applyMetaScheme('dark');
       } else {
-        setThemeState('system');
-        applyMetaScheme('system');
+        setThemeState('light');
+        applyMetaScheme('light');
       }
       const savedProject = localStorage.getItem(PROJECT_KEY);
       if (savedProject) setActiveProjectIdState(savedProject);
