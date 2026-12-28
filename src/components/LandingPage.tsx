@@ -101,7 +101,7 @@ export function LandingPage() {
   const sampleCurl = `curl -X POST https://amexseo.my.id/api/v1/geo-check \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: amx_your_api_key" \\
-  -d '{"domain":"kasio.id"}'`;
+  -d '{"domain":"domainkamu.com"}'`;
 
   const copyCurl = async () => {
     try {
@@ -575,7 +575,7 @@ export function LandingPage() {
                     required
                     value={kwInput}
                     onChange={(e) => setKwInput(e.target.value)}
-                    placeholder={lang === 'id' ? 'Contoh: aplikasi kasir, jasa seo...' : 'e.g. pos software, best seo tool...'}
+                    placeholder={lang === 'id' ? 'Contoh: produk, jasa, atau topik bisnis Anda...' : 'e.g. your product, service, or business topic...'}
                     className="w-full px-4 py-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                   />
                 </div>

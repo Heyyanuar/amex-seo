@@ -627,8 +627,8 @@ function RankTrackerContent() {
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-xs text-[var(--text-tertiary)]">
                     {lang === 'id'
-                      ? 'Belum ada kompetitor ditambahkan. Masukkan domain kompetitor di atas (mis. majoo.id atau mokapos.com) lalu klik Bandingkan.'
-                      : 'No competitors yet. Enter a competitor domain above and click Compare.'}
+                      ? `Belum ada kompetitor ditambahkan. Masukkan domain kompetitor untuk dibandingkan dengan ${activeProject?.domain || 'website Anda'} (mis. kompetitor.com) lalu klik Bandingkan.`
+                      : `No competitors yet. Enter a competitor domain to compare against ${activeProject?.domain || 'your website'} (e.g. competitor.com) and click Compare.`}
                   </td>
                 </tr>
               )}
@@ -786,7 +786,7 @@ function RankTrackerContent() {
                   required
                   value={newKw}
                   onChange={(e) => setNewKw(e.target.value)}
-                  placeholder="aplikasi kasir gratis"
+                  placeholder={lang === 'id' ? 'Contoh: kata kunci target Anda' : 'e.g. your target keyword'}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                 />
               </div>

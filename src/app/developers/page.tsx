@@ -79,20 +79,20 @@ function DevelopersContent() {
   const curlCluster = `curl -X POST ${baseUrl}/api/cluster \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: YOUR_AMEX_API_KEY" \\
-  -d '{"keywords":["aplikasi kasir gratis","cara pakai aplikasi kasir","aplikasi kasir terbaik"]}'`;
+  -d '{"keywords":["produk terbaik","harga produk","cara memilih produk"]}'`;
 
-  const curlKeywordsV1 = `curl "${baseUrl}/api/v1/keywords?q=aplikasi+kasir&hl=id&gl=ID" \\
+  const curlKeywordsV1 = `curl "${baseUrl}/api/v1/keywords?q=kata+kunci&hl=id&gl=ID" \\
   -H "x-api-key: YOUR_AMEX_API_KEY"`;
 
   const curlGeoV1 = `curl -X POST ${baseUrl}/api/v1/geo-check \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: YOUR_AMEX_API_KEY" \\
-  -d '{"domain":"kasio.id"}'`;
+  -d '{"domain":"domainkamu.com"}'`;
 
-  const curlAnalyticsV1 = `curl "${baseUrl}/api/v1/analytics?site=kasio.id&days=30" \\
+  const curlAnalyticsV1 = `curl "${baseUrl}/api/v1/analytics?site=domainkamu.com&days=30" \\
   -H "x-api-key: YOUR_AMEX_API_KEY"`;
 
-  const curlYoutubeV1 = `curl "${baseUrl}/api/v1/youtube-seo?q=aplikasi+kasir&region=ID" \\
+  const curlYoutubeV1 = `curl "${baseUrl}/api/v1/youtube-seo?q=kata+kunci&region=ID" \\
   -H "x-api-key: YOUR_AMEX_API_KEY"`;
 
   if (!isSuperadminEmail(user?.email)) {
