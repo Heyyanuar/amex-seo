@@ -145,9 +145,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col h-full p-4 gap-5">
       {/* Brand */}
       <Link href="/" className="flex items-center gap-3 px-2 py-1" onClick={() => setMobileOpen(false)}>
-        <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0071e3] to-[#409cff] flex items-center justify-center text-white shadow-sm shrink-0">
-          <Sparkles className="w-4.5 h-4.5" />
-        </div>
+        <img
+          src="/logo.jpg"
+          alt="AMEX SEO"
+          className="w-9 h-9 rounded-2xl object-cover shadow-sm shrink-0"
+        />
         <div className="min-w-0">
           <div className="text-[15px] font-semibold tracking-tight leading-tight text-[var(--text-primary)]">
             {dict.brand}

@@ -83,9 +83,11 @@ export default function LoginPage() {
         <div className="hidden lg:flex lg:col-span-6 flex-col justify-between bento-card p-8">
           <div>
             <div className="inline-flex items-center gap-2.5 mb-8">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0071e3] to-[#409cff] flex items-center justify-center text-white shadow-md">
-                <Sparkles className="w-5 h-5" />
-              </div>
+              <img
+                src="/logo.jpg"
+                alt="AMEX SEO"
+                className="w-10 h-10 rounded-2xl object-cover shadow-md"
+              />
               <div>
                 <div className="text-lg font-semibold tracking-tight">{dict.brand}</div>
                 <div className="text-xs text-[var(--text-tertiary)]">{dict.brandTagline}</div>
@@ -126,9 +128,11 @@ export default function LoginPage() {
         {/* Right Auth Card (Firebase Auth Only) */}
         <div className="lg:col-span-6 bento-card p-6 sm:p-8 flex flex-col justify-center">
           <div className="flex lg:hidden items-center gap-2.5 mb-6">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0071e3] to-[#409cff] flex items-center justify-center text-white">
-              <Sparkles className="w-4 h-4" />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="AMEX SEO"
+              className="w-9 h-9 rounded-2xl object-cover"
+            />
             <span className="text-base font-semibold tracking-tight">{dict.brand}</span>
           </div>
 

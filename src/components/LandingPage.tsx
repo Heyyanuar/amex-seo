@@ -271,9 +271,11 @@ export function LandingPage() {
         <div className="max-w-[1200px] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0071e3] to-[#409cff] flex items-center justify-center text-white shadow-sm">
-                <Sparkles className="w-4 h-4" />
-              </div>
+              <img
+                src="/logo.jpg"
+                alt="AMEX SEO"
+                className="w-8 h-8 rounded-xl object-cover shadow-sm"
+              />
               <span className="text-[15px] font-semibold tracking-tight">AMEX SEO</span>
             </Link>
 
