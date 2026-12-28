@@ -238,7 +238,49 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
     summary:
       'Memahami LCP, CLS, INP, tag canonical, robots.txt, sitemap.xml, dan cara menjaga website tetap ringan.',
     readTimeMinutes: 7,
-    status: 'coming_soon',
+    status: 'published',
+    tldr: 'Technical SEO memastikan website Anda cepat di mobile (LCP < 2,5 detik, CLS < 0,1, INP < 200ms), bebas duplikat lewat canonical tag, serta mudah ditemukan Google & AI melalui robots.txt, sitemap.xml, dan /llms.txt.',
+    sections: [
+      {
+        id: 'tiga-metrik-core-web-vitals',
+        heading: '1. Memahami 3 metrik Core Web Vitals Google',
+        paragraphs: [
+          'Core Web Vitals mengukur seberapa nyaman sebuah halaman saat benar-benar dibuka pengguna di perangkat mobile maupun desktop:',
+        ],
+        bullets: [
+          'LCP (Largest Contentful Paint) — kecepatan elemen terbesar muncul di layar. Target baik: di bawah 2,5 detik.',
+          'CLS (Cumulative Layout Shift) — kestabilan tata letak agar tombol/teks tidak bergeser tiba-tiba. Target baik: di bawah 0,1.',
+          'INP (Interaction to Next Paint) — kecepatan respon saat pengguna mengklik tombol atau menu. Target baik: di bawah 200 milidetik.',
+        ],
+      },
+      {
+        id: 'file-wajib-teknis',
+        heading: '2. File wajib di root domain: robots.txt, sitemap.xml & llms.txt',
+        paragraphs: [
+          'Tiga file teks ringan ini bertindak seperti peta panduan bagi crawler Google maupun mesin AI:',
+        ],
+        bullets: [
+          'robots.txt — mengatur crawler mana yang diizinkan membaca halaman Anda (pastikan GPTBot, PerplexityBot, ClaudeBot, dan Google-Extended diizinkan jika ingin dikutip AI).',
+          'sitemap.xml — daftar seluruh URL penting website Anda agar halaman baru cepat terindeks Google.',
+          'llms.txt — ringkasan bersih berisi profil produk, fitur, dan link penting agar model AI memahami website Anda secara akurat.',
+        ],
+      },
+      {
+        id: 'https-canonical-dan-kecepatan',
+        heading: '3. HTTPS, tag canonical & optimasi gambar',
+        paragraphs: [
+          'Gunakan HTTPS di seluruh halaman, pasang tag canonical pada setiap URL utama agar halaman berparameter (seperti ?utm_source=...) tidak dianggap duplikat, dan kompres gambar agar cepat dibuka di jaringan seluler Asia.',
+        ],
+        callout: {
+          title: 'Tips Cepat Audit Teknis',
+          body: 'Jalankan Live Site Audit di AMEX SEO setiap selesai merilis halaman baru untuk mendeteksi masalah meta, canonical, heading, dan skor PageSpeed asli secara instan.',
+        },
+      },
+    ],
+    practiceCta: {
+      label: 'Uji Core Web Vitals Website Anda Sekarang',
+      href: '/#free-tools',
+    },
   },
   {
     number: 6,
