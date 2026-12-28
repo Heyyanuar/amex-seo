@@ -433,6 +433,12 @@ export function LandingPage() {
               >
                 Blog
               </Link>
+              <Link
+                href="/learn"
+                className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
+              >
+                Learn
+              </Link>
               <a
                 href="#faq"
                 className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
@@ -1369,6 +1375,9 @@ export function LandingPage() {
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
             <Link href="/blog" className="hover:text-[var(--text-primary)] transition">
               Blog
+            </Link>
+            <Link href="/learn" className="hover:text-[var(--text-primary)] transition">
+              Learn
             </Link>
             <a href="#public-api" className="hover:text-[var(--text-primary)] transition">
               Public API

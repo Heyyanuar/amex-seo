@@ -1,0 +1,224 @@
+export interface LearnChapter {
+  number: number;
+  slug: string;
+  title: string;
+  summary: string;
+  readTimeMinutes: number;
+  status: 'published' | 'coming_soon';
+  tldr?: string;
+  sections?: {
+    id: string;
+    heading: string;
+    paragraphs: string[];
+    bullets?: string[];
+    callout?: { title: string; body: string };
+  }[];
+  practiceCta?: { label: string; href: string };
+}
+
+export interface GlossaryItem {
+  term: string;
+  category: 'Dasar' | 'Teknis' | 'Metrik' | 'AI & GEO';
+  definition: string;
+}
+
+export const LEARN_CHAPTERS: LearnChapter[] = [
+  {
+    number: 1,
+    slug: 'seo-dan-geo-101',
+    title: 'SEO & GEO 101: Fondasi Pencarian Modern',
+    summary:
+      'Pahami apa itu SEO, apa itu GEO (Generative Engine Optimization), dan bagaimana keduanya bekerja bersama untuk mendatangkan trafik jangka panjang.',
+    readTimeMinutes: 5,
+    status: 'published',
+    tldr: 'SEO membuat halaman Anda muncul di peringkat atas Google, sedangkan GEO memastikan brand Anda dipahami dan dikutip langsung oleh ChatGPT, Perplexity, Gemini, serta Google AI Overviews.',
+    sections: [
+      {
+        id: 'apa-itu-seo',
+        heading: 'Apa itu SEO (Search Engine Optimization)?',
+        paragraphs: [
+          'SEO adalah rangkaian praktik untuk membantu mesin pencari seperti Google memahami isi website Anda dan menampilkannya di posisi teratas saat seseorang mencari topik yang relevan — tanpa membayar iklan per klik.',
+          'Berbeda dari iklan berbayar yang langsung berhenti begitu saldo habis, halaman SEO yang dirancang rapi dapat terus membawa pengunjung baru selama berbulan-bulan bahkan bertahun-tahun.',
+        ],
+      },
+      {
+        id: 'apa-itu-geo',
+        heading: 'Apa itu GEO (Generative Engine Optimization)?',
+        paragraphs: [
+          'Di tahun 2026, pengguna tidak hanya mengklik 10 link biru di Google. Banyak orang langsung membaca ringkasan jawaban dari Google AI Overviews, ChatGPT, atau Perplexity.',
+          'GEO adalah pendekatan mengoptimalkan struktur fakta, schema JSON-LD, keterbukaan crawler AI, dan reputasi brand agar bisnis Anda menjadi sumber yang dipilih dan direkomendasikan oleh mesin jawaban AI.',
+        ],
+        bullets: [
+          'Fokus pada jawaban langsung (ringkasan TL;DR) di bagian awal halaman.',
+          'Gunakan subjudul berbentuk pertanyaan yang jelas agar mudah dipetik AI.',
+          'Lengkapi website dengan Schema JSON-LD dan file /llms.txt.',
+          'Pastikan crawler AI seperti GPTBot, PerplexityBot, dan ClaudeBot tidak terblokir di robots.txt.',
+        ],
+      },
+      {
+        id: 'tiga-pilar-utama',
+        heading: '3 pilar utama website yang kuat di Google & AI',
+        paragraphs: [
+          'Jika Anda baru memulai, bayangkan SEO & GEO seperti membangun toko fisik yang nyaman:',
+        ],
+        bullets: [
+          'Pilar Teknis (Pondasi Bangunan) — website cepat di mobile, HTTPS aman, dan mudah di-crawl Google maupun bot AI.',
+          'Pilar Konten (Isi & Jawaban) — menjawab pertanyaan asli calon pembeli memakai bahasa mereka sendiri.',
+          'Pilar Otoritas (Reputasi) — disebut di artikel lain, video YouTube, atau diskusi sosial media sehingga brand Anda dipercaya.',
+        ],
+        callout: {
+          title: 'Prinsip Sederhana untuk Pemula',
+          body: 'Jangan mengejar trik pintas. Fokuslah membuat halaman yang cepat dibuka di HP, menjawab satu masalah dengan jernih, dan mudah diukur performanya.',
+        },
+      },
+      {
+        id: 'langkah-pertama',
+        heading: 'Langkah pertama hari ini',
+        paragraphs: [
+          'Setelah memahami konsep dasarnya, cara belajar tercepat adalah langsung memeriksa website Anda sendiri: cek kecepatan mobile, meta title, description, dan kesiapan struktur heading.',
+          'Gunakan alat gratis di beranda AMEX SEO untuk melihat skor kesehatan SEO pertama Anda dalam hitungan detik.',
+        ],
+      },
+    ],
+    practiceCta: {
+      label: 'Praktikkan: Cek Website di Live Site Audit Gratis',
+      href: '/#free-tools',
+    },
+  },
+  {
+    number: 2,
+    slug: 'cara-kerja-google-dan-ai-search',
+    title: 'Cara Kerja Google & AI Search: Crawling, Indexing & Citation',
+    summary:
+      'Bagaimana bot menemukan halaman baru, menyimpannya di indeks, menentukan peringkat, dan memilih sumber kutipan AI.',
+    readTimeMinutes: 5,
+    status: 'coming_soon',
+  },
+  {
+    number: 3,
+    slug: 'riset-keyword-dan-search-intent',
+    title: 'Riset Keyword & Search Intent untuk Indonesia & Asia',
+    summary:
+      'Cara memilih kata kunci berdasarkan volume, tingkat kesulitan (KD), intent pembeli, dan modifier lokal.',
+    readTimeMinutes: 6,
+    status: 'coming_soon',
+  },
+  {
+    number: 4,
+    slug: 'on-page-seo-dan-struktur-konten',
+    title: 'On-Page SEO & Struktur Konten yang Disukai Pembaca',
+    summary:
+      'Panduan menulis Title Tag, Meta Description, H1–H3, internal linking, dan kotak TL;DR yang rapi.',
+    readTimeMinutes: 6,
+    status: 'coming_soon',
+  },
+  {
+    number: 5,
+    slug: 'technical-seo-dan-core-web-vitals',
+    title: 'Technical SEO, Core Web Vitals & llms.txt',
+    summary:
+      'Memahami LCP, CLS, INP, tag canonical, robots.txt, sitemap.xml, dan cara menjaga website tetap ringan.',
+    readTimeMinutes: 7,
+    status: 'coming_soon',
+  },
+  {
+    number: 6,
+    slug: 'mengukur-performa-seo-dan-atribusi',
+    title: 'Mengukur Hasil SEO, Traffic AI & Sosial Media',
+    summary:
+      'Cara membaca Google Search Console, Web Analytics bebas cookie, dan atribusi UTM dari TikTok/IG/Threads/YouTube/FB.',
+    readTimeMinutes: 5,
+    status: 'coming_soon',
+  },
+];
+
+export const SEO_GLOSSARY: GlossaryItem[] = [
+  {
+    term: 'SEO (Search Engine Optimization)',
+    category: 'Dasar',
+    definition:
+      'Proses mengoptimalkan website agar tampil lebih tinggi di hasil pencarian organik Google dan mesin pencari lain.',
+  },
+  {
+    term: 'GEO (Generative Engine Optimization)',
+    category: 'AI & GEO',
+    definition:
+      'Optimasi konten, struktur data, dan reputasi brand agar dikutip dalam jawaban ChatGPT, Perplexity, Gemini, dan Google AI Overviews.',
+  },
+  {
+    term: 'SERP',
+    category: 'Dasar',
+    definition:
+      'Search Engine Results Page — halaman hasil pencarian yang muncul setelah pengguna mengetik query di Google.',
+  },
+  {
+    term: 'Search Intent',
+    category: 'Dasar',
+    definition:
+      'Tujuan utama pengguna di balik suatu kata kunci: Informational (belajar), Commercial (membandingkan), Transactional (membeli), atau Navigational.',
+  },
+  {
+    term: 'Keyword Difficulty (KD)',
+    category: 'Metrik',
+    definition:
+      'Skor estimasi (0–100) yang menunjukkan seberapa sulit sebuah kata kunci masuk ke 10 besar hasil pencarian Google.',
+  },
+  {
+    term: 'Organic CTR',
+    category: 'Metrik',
+    definition:
+      'Persentase pengguna yang mengklik link organik Anda dibandingkan total tayangan (impressions) di hasil pencarian.',
+  },
+  {
+    term: 'Core Web Vitals',
+    category: 'Teknis',
+    definition:
+      'Tiga metrik pengalaman halaman resmi dari Google: LCP (kecepatan muat), CLS (stabilitas tata letak), dan INP (responsivitas interaksi).',
+  },
+  {
+    term: 'LCP (Largest Contentful Paint)',
+    category: 'Metrik',
+    definition:
+      'Waktu yang dibutuhkan hingga elemen visual terbesar di halaman selesai dimuat. Skor baik: di bawah 2,5 detik.',
+  },
+  {
+    term: 'CLS (Cumulative Layout Shift)',
+    category: 'Metrik',
+    definition:
+      'Ukuran seberapa sering elemen halaman bergeser tiba-tiba saat dimuat. Skor baik: di bawah 0,1.',
+  },
+  {
+    term: 'INP (Interaction to Next Paint)',
+    category: 'Metrik',
+    definition:
+      'Kecepatan halaman merespons klik atau ketukan pengguna. Skor baik: di bawah 200 milidetik.',
+  },
+  {
+    term: 'Canonical Tag',
+    category: 'Teknis',
+    definition:
+      'Tag HTML <link rel="canonical"> yang memberi tahu Google URL versi utama agar halaman berparameter tidak dianggap duplikat.',
+  },
+  {
+    term: 'JSON-LD (Schema Markup)',
+    category: 'AI & GEO',
+    definition:
+      'Data terstruktur berformat JSON yang membantu Google dan AI memahami entitas bisnis, artikel, harga, dan FAQ Anda.',
+  },
+  {
+    term: 'robots.txt',
+    category: 'Teknis',
+    definition:
+      'File di root domain yang mengatur crawler mana saja (Googlebot, GPTBot, PerplexityBot, dll.) yang diizinkan membaca halaman Anda.',
+  },
+  {
+    term: 'llms.txt',
+    category: 'AI & GEO',
+    definition:
+      'File ringkasan teks terstruktur di root domain yang memudahkan model AI memahami produk, dokumentasi, dan URL penting website Anda.',
+  },
+];
+
+export function getLearnChapter(slug: string): LearnChapter | undefined {
+  return LEARN_CHAPTERS.find((c) => c.slug === slug);
+}
