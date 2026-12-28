@@ -92,11 +92,21 @@ export async function POST(req: NextRequest) {
       token?: string;
       redirect_url?: string;
       error_messages?: string[];
+      status_message?: string;
+      message?: string;
     };
 
     if (!snapRes.ok || !snapJson.redirect_url) {
       return NextResponse.json(
-        { error: snapJson.error_messages?.join(', ') || 'Midtrans error' },
+        {
+          error:
+            snapJson.error_messages?.join(', ') ||
+            snapJson.status_message ||
+            snapJson.message ||
+            `Midtrans HTTP ${snapRes.status}`,
+          midtransStatus: snapRes.status,
+          mode: isProd ? 'production' : 'sandbox',
+        },
         { status: 502 }
       );
     }
