@@ -58,12 +58,12 @@ export async function POST(req: NextRequest) {
     const db = await getD1();
     if (db) {
       try {
-        const since = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
+        const sinceTs = Date.now() - 30 * 86400 * 1000;
         const row = await db
           .prepare(
-            "SELECT COUNT(*) as cnt FROM analytics_events WHERE site = ? AND is_ai_referral = 1 AND created_at >= ?"
+            "SELECT COUNT(*) as cnt FROM analytics_events WHERE site = ? AND is_ai_referral = 1 AND ts >= ?"
           )
-          .bind(domain, since)
+          .bind(domain, sinceTs)
           .first<{ cnt: number }>();
         aiReferrals30d = Number(row?.cnt || 0);
       } catch {}

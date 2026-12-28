@@ -7,6 +7,14 @@
     script.getAttribute('data-endpoint') ||
     script.src.replace(/\/analytics\.js.*$/, '/api/collect');
 
+  function getUtmSource() {
+    try {
+      return new URLSearchParams(location.search).get('utm_source') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function send(eventName, meta) {
     try {
       var payload = JSON.stringify({
@@ -14,6 +22,7 @@
         event: eventName || 'pageview',
         path: location.pathname,
         referrer: document.referrer || '',
+        utmSource: getUtmSource(),
         width: window.innerWidth,
         ts: Date.now(),
         meta: meta || null,
