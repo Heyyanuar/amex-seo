@@ -61,7 +61,7 @@ export function LearnHubView() {
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-semibold tracking-tight">Kurikulum 6 Bab</h2>
             <span className="text-xs text-[var(--text-tertiary)]">
-              Rilis bertahap • Bab 1 aktif
+              Lengkap • 6 Bab aktif
             </span>
           </div>
 

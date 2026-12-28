@@ -289,7 +289,45 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
     summary:
       'Cara membaca Google Search Console, Web Analytics bebas cookie, dan atribusi UTM dari TikTok/IG/Threads/YouTube/FB.',
     readTimeMinutes: 5,
-    status: 'coming_soon',
+    status: 'published',
+    tldr: 'Optimasi SEO & GEO baru benar-benar terasa nilainya saat Anda mengukur 3 hal: performa klik organik di Google Search Console, trafik & konversi lewat Web Analytics cookie-free, serta atribusi AI Search & sosial media.',
+    sections: [
+      {
+        id: 'google-search-console',
+        heading: '1. Google Search Console: Sumber kebenaran performa Google',
+        paragraphs: [
+          'Hubungkan domain Anda ke Google Search Console untuk melihat data asli dari Google: berapa kali halaman tampil (Impressions), diklik (Clicks), CTR, posisi rata-rata, dan kata kunci apa yang membawa pengunjung.',
+          'Di AMEX SEO, data GSC otomatis terintegrasi ke Dashboard dan Rank Tracker sehingga Anda tidak perlu bolak-balik tab.',
+        ],
+      },
+      {
+        id: 'cookie-free-dan-ai-social-referral',
+        heading: '2. Melacak trafik AI Search & 5 platform sosial media',
+        paragraphs: [
+          'Pasang 1 baris script cookie-free AMEX SEO di dalam <head> website Anda. Tanpa banner cookie yang mengganggu, sistem langsung mencatat:',
+        ],
+        bullets: [
+          'AI Search Referrals — pengunjung dari ChatGPT, Perplexity, Gemini, Claude, dan Copilot.',
+          'Social Referrals — pengunjung dari Threads, Instagram, TikTok, YouTube, dan Facebook (termasuk parameter ?utm_source=...).',
+          'Custom Event & Konversi — catat aksi penting seperti klik daftar atau tombol WhatsApp memakai window.amexSeo?.track("klik_daftar").',
+        ],
+      },
+      {
+        id: 'evaluasi-rutin-dan-penutup',
+        heading: '3. Rutinitas evaluasi bulanan yang sederhana',
+        paragraphs: [
+          'Luangkan 15 menit setiap minggu atau awal bulan: periksa halaman mana yang naik peringkat, perbaiki isu kritis di Live Site Audit, dan tambahkan konten untuk pertanyaan baru yang muncul di keyword explorer.',
+        ],
+        callout: {
+          title: 'Selamat! Kurikulum 6 Bab Selesai',
+          body: 'Anda kini memahami seluruh fondasi SEO & GEO modern — dari riset keyword lokal, struktur On-Page, Technical SEO, hingga pelacakan atribusi AI dan sosial media.',
+        },
+      },
+    ],
+    practiceCta: {
+      label: 'Mulai Pantau Website Anda di Dashboard AMEX SEO',
+      href: '/login',
+    },
   },
 ];
 
