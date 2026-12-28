@@ -1106,13 +1106,16 @@ export function LandingPage() {
                 : 'A digital product operated by PT KASIO KARYA BANGSA'}
             </span>
           </div>
-          <div className="flex items-center gap-5">
-            <a href="#free-tools" className="hover:text-[var(--text-primary)] transition">
-              Free Tools
-            </a>
-            <a href="#features" className="hover:text-[var(--text-primary)] transition">
-              {lang === 'id' ? 'Fitur' : 'Features'}
-            </a>
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <Link href="/privacy" className="hover:text-[var(--text-primary)] transition">
+              {lang === 'id' ? 'Privasi' : 'Privacy'}
+            </Link>
+            <Link href="/terms" className="hover:text-[var(--text-primary)] transition">
+              {lang === 'id' ? 'Syarat & Ketentuan' : 'Terms'}
+            </Link>
+            <Link href="/refund" className="hover:text-[var(--text-primary)] transition">
+              Refund
+            </Link>
             <a href="#faq" className="hover:text-[var(--text-primary)] transition">
               FAQ
             </a>
