@@ -157,14 +157,22 @@ function SortableCard({
   );
 }
 
+interface GscDashboardSummary {
+  connected: boolean;
+  siteUrl?: string | null;
+  summary?: { clicks: number; impressions: number; ctr: number; position: number } | null;
+  queries?: { keyword: string; clicks: number; impressions: number; ctr: number; position: number }[];
+}
+
 export function BentoDashboard() {
-  const { dict, lang, activeProject, showToast } = useApp();
+  const { dict, lang, user, activeProject, showToast } = useApp();
   const [layout, setLayout] = useState<BentoWidgetConfig[]>(DEFAULT_LAYOUT);
   const [editMode, setEditMode] = useState(false);
 
   const [analytics, setAnalytics] = useState<WebAnalyticsResponse | null>(null);
   const [ranks, setRanks] = useState<RankTrackerResponse | null>(null);
   const [audit, setAudit] = useState<SiteAuditResponse | null>(null);
+  const [gsc, setGsc] = useState<GscDashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   const sensors = useSensors(
@@ -192,16 +200,24 @@ export function BentoDashboard() {
     setLoading(true);
 
     const domainQuery = activeProject?.domain ? `&domain=${encodeURIComponent(activeProject.domain)}` : '';
+    const gscPromise = user?.email
+      ? fetch(`/api/gsc/data?email=${encodeURIComponent(user.email)}${domainQuery}`)
+          .then((r) => r.json())
+          .catch(() => null)
+      : Promise.resolve(null);
+
     Promise.all([
       fetch(`/api/analytics?projectId=${projectId}&range=30d`).then((r) => r.json()),
       fetch(`/api/rank-tracker?projectId=${projectId}`).then((r) => r.json()),
       fetch(`/api/site-audit?projectId=${projectId}${domainQuery}`).then((r) => r.json()),
+      gscPromise,
     ])
-      .then(([aData, rData, sData]) => {
+      .then(([aData, rData, sData, gData]) => {
         if (cancelled) return;
         setAnalytics(aData);
         setRanks(rData);
         setAudit(sData);
+        setGsc(gData);
         setLoading(false);
       })
       .catch(() => {
@@ -211,7 +227,7 @@ export function BentoDashboard() {
       return () => {
       cancelled = true;
     };
-  }, [activeProject?.id, activeProject?.domain]);
+  }, [activeProject?.id, activeProject?.domain, user?.email]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -333,29 +349,36 @@ export function BentoDashboard() {
           </div>
         );
 
-      case 'shareOfVoice':
+      case 'shareOfVoice': {
+        const hasGsc = Boolean(gsc?.connected && gsc.summary);
         return (
           <div className="flex flex-col justify-between h-full gap-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--text-secondary)]">
-                {widgetTitles.shareOfVoice}
+                {hasGsc ? 'CTR Google (28h)' : widgetTitles.shareOfVoice}
               </span>
-              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
-                +{ranks.summary.shareOfVoiceDelta}%
-              </span>
+              {hasGsc ? (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                  GSC Live
+                </span>
+              ) : (
+                <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  +{ranks.summary.shareOfVoiceDelta}%
+                </span>
+              )}
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-4xl font-semibold tracking-tight tabular-nums">
-                {ranks.summary.shareOfVoice}%
+                {hasGsc ? `${gsc!.summary!.ctr}%` : `${ranks.summary.shareOfVoice}%`}
               </span>
               <span className="text-xs text-[var(--text-tertiary)]">
-                Top 10
+                {hasGsc ? `${gsc!.summary!.clicks} klik` : 'Top 10'}
               </span>
             </div>
             <div className="text-xs text-[var(--text-tertiary)]">
               {dict.dashboard.avgPosition}:{' '}
               <span className="font-medium text-[var(--text-primary)] tabular-nums">
-                #{ranks.summary.avgPosition}
+                #{hasGsc ? gsc!.summary!.position : ranks.summary.avgPosition}
               </span>
             </div>
             <Link
@@ -367,31 +390,46 @@ export function BentoDashboard() {
             </Link>
           </div>
         );
+      }
 
-      case 'trackedKeywords':
+      case 'trackedKeywords': {
+        const hasGsc = Boolean(gsc?.connected && gsc.queries);
         return (
           <div className="flex flex-col justify-between h-full gap-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--text-secondary)]">
-                {widgetTitles.trackedKeywords}
+                {hasGsc ? 'Keyword Google (GSC)' : widgetTitles.trackedKeywords}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--accent-soft)] text-[var(--accent-text)] tabular-nums">
-                {ranks.summary.aiOverviewCount} AI
+                {hasGsc ? `${gsc!.summary?.impressions || 0} impr` : `${ranks.summary.aiOverviewCount} AI`}
               </span>
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-4xl font-semibold tracking-tight tabular-nums">
-                {ranks.keywords.length}
+                {hasGsc ? gsc!.queries!.length : ranks.keywords.length}
               </span>
               <span className="text-xs text-[var(--text-tertiary)]">
-                {ranks.summary.cannibalizedCount} {dict.rankTracker.cannibalization.toLowerCase()}
+                {hasGsc
+                  ? 'ranking'
+                  : `${ranks.summary.cannibalizedCount} ${dict.rankTracker.cannibalization.toLowerCase()}`}
               </span>
             </div>
             <div className="text-xs text-[var(--text-tertiary)]">
-              {dict.rankTracker.estTraffic}:{' '}
-              <span className="font-medium text-[var(--text-primary)] tabular-nums">
-                {formatNumber(ranks.summary.trafficEst)}/mo
-              </span>
+              {hasGsc ? (
+                <>
+                  {lang === 'id' ? 'Klik Organik' : 'Organic Clicks'}:{' '}
+                  <span className="font-medium text-[var(--text-primary)] tabular-nums">
+                    {gsc!.summary?.clicks || 0}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {dict.rankTracker.estTraffic}:{' '}
+                  <span className="font-medium text-[var(--text-primary)] tabular-nums">
+                    {formatNumber(ranks.summary.trafficEst)}/mo
+                  </span>
+                </>
+              )}
             </div>
             <Link
               href="/keywords"
@@ -402,6 +440,7 @@ export function BentoDashboard() {
             </Link>
           </div>
         );
+      }
 
       case 'trafficTrend': {
         const domain = activeProject?.domain || 'domainkamu.com';
@@ -561,17 +600,39 @@ export function BentoDashboard() {
         );
       }
 
-      case 'topKeywords':
+      case 'topKeywords': {
+        const gscQueries = gsc?.connected && gsc.queries ? gsc.queries : [];
         return (
           <div className="flex flex-col gap-4 h-full">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-semibold tracking-tight">{widgetTitles.topKeywords}</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-semibold tracking-tight">{widgetTitles.topKeywords}</h3>
+                {gscQueries.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                    GSC Live
+                  </span>
+                )}
+              </div>
               <Link href="/rank-tracker" className="text-xs font-medium text-[var(--accent-text)] hover:underline">
                 {dict.common.viewAll}
               </Link>
             </div>
             <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
-              {ranks.keywords.length === 0 ? (
+              {gscQueries.length > 0 ? (
+                gscQueries.slice(0, 6).map((q) => (
+                  <div key={q.keyword} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium truncate">{q.keyword}</div>
+                      <div className="text-[11px] text-[var(--text-tertiary)] tabular-nums">
+                        {q.clicks} klik • {q.impressions} impresi • CTR {q.ctr}%
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-xs font-semibold tabular-nums shrink-0">
+                      #{q.position}
+                    </span>
+                  </div>
+                ))
+              ) : ranks.keywords.length === 0 ? (
                 <div className="py-6 flex flex-col items-center text-center gap-3">
                   <p className="text-xs text-[var(--text-secondary)]">
                     {lang === 'id'
@@ -640,6 +701,7 @@ export function BentoDashboard() {
             </div>
           </div>
         );
+      }
 
       case 'aiVisibility': {
         const aiSources = analytics.sources.filter((s) => s.category === 'ai');
