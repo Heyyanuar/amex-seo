@@ -96,7 +96,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const rawText = await req.text();
+    const body = rawText ? JSON.parse(rawText) : {};
     const width = Number(body?.width || 1280);
     const { source, isAiReferral } = classifyReferrer(String(body?.referrer || ''));
     const entry: CollectedEvent = {

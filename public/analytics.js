@@ -1,9 +1,11 @@
 (function () {
-  if (typeof window === 'undefined' || !navigator.sendBeacon) return;
-  var script = document.currentScript;
+  if (typeof window === 'undefined') return;
+  var script = document.currentScript || document.querySelector('script[data-site]');
   if (!script) return;
   var site = script.getAttribute('data-site') || location.hostname;
-  var endpoint = script.getAttribute('data-endpoint') || script.src.replace(/\/analytics\.js.*$/, '/api/collect');
+  var endpoint =
+    script.getAttribute('data-endpoint') ||
+    script.src.replace(/\/analytics\.js.*$/, '/api/collect');
 
   function send(eventName, meta) {
     try {
@@ -16,7 +18,23 @@
         ts: Date.now(),
         meta: meta || null,
       });
-      navigator.sendBeacon(endpoint, new Blob([payload], { type: 'application/json' }));
+
+      // Use text/plain to avoid cross-origin CORS preflight rejection in sendBeacon
+      if (navigator.sendBeacon) {
+        var sent = navigator.sendBeacon(
+          endpoint,
+          new Blob([payload], { type: 'text/plain;charset=UTF-8' })
+        );
+        if (sent) return;
+      }
+
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payload,
+        keepalive: true,
+        mode: 'cors',
+      }).catch(function () {});
     } catch (e) {}
   }
 
