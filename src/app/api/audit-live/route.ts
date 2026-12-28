@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
       method: 'GET',
       redirect: 'follow',
       headers: {
-        'User-Agent': 'AMEX-SEO-Bot/1.0 (+https://amex-seo.yanuarganipratamax.workers.dev)',
+        'User-Agent': 'AMEX-SEO-Bot/1.0 (+https://amexseo.my.id)',
         Accept: 'text/html,application/xhtml+xml',
       },
       signal: AbortSignal.timeout(12000),

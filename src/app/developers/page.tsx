@@ -67,7 +67,7 @@ function DevelopersContent() {
     } catch {}
   };
 
-  const baseUrl = 'https://amex-seo.yanuarganipratamax.workers.dev';
+  const baseUrl = 'https://amexseo.my.id';
 
   const curlAudit = `curl -X POST ${baseUrl}/api/audit-live \\
   -H "Content-Type: application/json" \\

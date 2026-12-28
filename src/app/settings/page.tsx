@@ -20,7 +20,7 @@ function SettingsContent() {
   } = useApp();
   const [copied, setCopied] = useState(false);
 
-  const snippet = `<script async src="https://amex-seo.yanuarganipratamax.workers.dev/analytics.js" data-site="${activeProject?.domain || 'domainkamu.com'}"></script>`;
+  const snippet = `<script async src="https://amexseo.my.id/analytics.js" data-site="${activeProject?.domain || 'domainkamu.com'}"></script>`;
 
   const handleCopy = async () => {
     try {

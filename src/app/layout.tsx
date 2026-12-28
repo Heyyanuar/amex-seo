@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const SITE_URL = 'https://amex-seo.yanuarganipratamax.workers.dev';
+const SITE_URL = 'https://amexseo.my.id';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
