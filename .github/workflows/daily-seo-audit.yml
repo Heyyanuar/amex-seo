@@ -1,0 +1,14 @@
+name: Daily SEO Audit (08:00 WIB)
+
+on:
+  schedule:
+    # 01:00 UTC = 08:00 WIB every day
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  daily-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger AMEX SEO Daily Audit
+        run: curl -fsSL -X POST "https://amexseo.my.id/api/cron/daily-audit"
