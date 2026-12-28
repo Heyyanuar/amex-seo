@@ -92,7 +92,47 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
     summary:
       'Bagaimana bot menemukan halaman baru, menyimpannya di indeks, menentukan peringkat, dan memilih sumber kutipan AI.',
     readTimeMinutes: 5,
-    status: 'coming_soon',
+    status: 'published',
+    tldr: 'Agar halaman Anda muncul di Google dan dikutip AI, halaman harus melewati 3 tahap Google (Crawling, Indexing, Ranking) lalu lolos 1 tahap tambahan untuk AI Search yaitu Citation (mudah dibaca dan dipercaya model AI).',
+    sections: [
+      {
+        id: 'crawling-menemukan-halaman',
+        heading: '1. Crawling: Bagaimana bot menemukan halaman Anda',
+        paragraphs: [
+          'Mesin pencari seperti Google mengirim program otomatis bernama crawler (Googlebot) untuk menelusuri web lewat link dan file sitemap.xml. Crawler AI seperti GPTBot, PerplexityBot, dan ClaudeBot bekerja dengan cara yang mirip.',
+          'Jika halaman baru Anda tidak terhubung oleh internal link atau file robots.txt memblokir crawler, halaman tersebut tidak akan pernah terbaca.',
+        ],
+      },
+      {
+        id: 'indexing-menyimpan-halaman',
+        heading: '2. Indexing: Menyimpan dan memahami isi halaman',
+        paragraphs: [
+          'Setelah berhasil di-crawl, Google menganalisis teks, gambar, heading, canonical tag, dan Schema JSON-LD, lalu menyimpannya di database raksasa bernama Indeks.',
+          'Pastikan setiap halaman punya satu tag canonical yang jelas dan tidak terhalang meta tag noindex agar benar-benar masuk ke indeks Google.',
+        ],
+      },
+      {
+        id: 'ranking-dan-ai-citation',
+        heading: '3. Ranking & AI Citation: Siapa yang dipilih di urutan atas?',
+        paragraphs: [
+          'Saat seseorang mengetik pertanyaan, Google memilih halaman paling relevan, cepat di mobile, dan tepercaya untuk ditampilkan di peringkat atas (Ranking).',
+          'Sementara itu, mesin AI seperti ChatGPT, Perplexity, dan Google AI Overviews melakukan satu langkah ekstra: mereka memecah teks halaman menjadi potongan fakta yang jelas lalu mengutip sumber yang paling ringkas dan akurat (Citation).',
+        ],
+        bullets: [
+          'Rapi secara teknis — tidak ada error 404, 5xx, atau LCP mobile yang terlalu lambat.',
+          'Fakta & definisi mudah dikutip — tulis jawaban langsung 1–2 kalimat di awal setiap topik.',
+          'Terdaftar di Google Search Console — pastikan sitemap.xml sudah disubmit dan tidak ada isu indexing.',
+        ],
+        callout: {
+          title: 'Fakta Penting',
+          body: 'Banyak website sebenarnya tidak buruk isinya — mereka hanya gagal terindeks atau diblokir di robots.txt sehingga Google maupun AI tidak bisa membacanya.',
+        },
+      },
+    ],
+    practiceCta: {
+      label: 'Cek Status Crawl & robots.txt dengan Live Site Audit',
+      href: '/#free-tools',
+    },
   },
   {
     number: 3,
