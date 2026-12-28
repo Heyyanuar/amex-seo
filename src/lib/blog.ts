@@ -285,6 +285,114 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'cara-melacak-trafik-tiktok-threads-instagram-youtube-facebook-tanpa-cookie',
+    title: 'Cara Melacak Trafik dari TikTok, Threads, Instagram, YouTube & Facebook Tanpa Cookie',
+    description:
+      'Bingung konten sosial media mana yang benar-benar mendatangkan pengunjung dan pembeli? Simak panduan praktis UTM, pelacakan cookie-free, dan grafik atribusi trafik sosmed untuk bisnis modern.',
+    category: 'Web Analytics',
+    publishedAt: '2026-12-28',
+    readTimeMinutes: 5,
+    author: 'Tim AMEX SEO',
+    authorRole: 'SEO & AI Search Research • PT KASIO KARYA BANGSA',
+    coverImage: '/blog/social-referral-analytics-cookie-free.jpg',
+    coverAlt: 'Ilustrasi analitik trafik media sosial bebas cookie bergaya minimalis Apple',
+    tldr: 'Untuk mengetahui konten TikTok, Threads, Instagram, YouTube, atau Facebook mana yang benar-benar menghasilkan pengunjung tanpa banner cookie yang mengganggu, gunakan kombinasi script analytics cookie-free dan parameter utm_source sederhana di setiap link bio atau deskripsi.',
+    keywords: [
+      'cara melacak trafik TikTok ke website',
+      'analytics cookie-free Indonesia',
+      'UTM Instagram Threads YouTube Facebook',
+      'social referral tracking',
+      'web analytics ringan',
+      'AMEX SEO',
+    ],
+    sections: [
+      {
+        id: 'masalah-views-tinggi-tapi-bingung',
+        heading: 'Views ratusan ribu, tapi platform mana yang benar-benar membawa pembeli?',
+        paragraphs: [
+          'Hampir semua kreator dan pemilik bisnis pernah mengalami momen ini: sebuah video di TikTok ramai, unggahan Threads ikut viral, dan link di bio Instagram juga sering diklik. Di akhir bulan, pengunjung website naik — tetapi tidak ada yang tahu pasti platform mana yang paling banyak membawa pendaftar.',
+          'Lebih buruk lagi, browser modern dan in-app browser media sosial sering menyembunyikan referrer asli atau memblokir script pelacakan berat berbasis cookie. Akibatnya, banyak kunjungan sosmed malah tercatat sebagai "Direct / None" di analytics tradisional.',
+        ],
+      },
+      {
+        id: 'kenapa-analytics-cookie-free',
+        heading: 'Kenapa analitik bebas cookie (cookie-free) lebih unggul?',
+        paragraphs: [
+          'Pelacakan modern tidak lagi harus bergantung pada cookie pihak ketiga yang memicu popup persetujuan mengganggu dan memperlambat waktu muat halaman (Core Web Vitals).',
+        ],
+        bullets: [
+          'Lebih ringan (~2 KB) — tidak menurunkan skor Performance di Google PageSpeed Insights.',
+          'Tidak butuh banner cookie yang mengganggu — pengunjung langsung membaca konten atau klik daftar.',
+          'Lebih akurat untuk AI & Sosmed — langsung memisahkan pengunjung dari ChatGPT, Perplexity, Gemini, Threads, Instagram, TikTok, YouTube, dan Facebook.',
+        ],
+      },
+      {
+        id: 'panduan-utm-sederhana',
+        heading: 'Trik sederhana: pakai utm_source rapi di setiap link bio',
+        paragraphs: [
+          'Karena aplikasi seperti Instagram dan TikTok sering membuka website lewat browser bawaan (in-app browser), menambahkan satu parameter pendek di belakang URL membuat atribusi jauh lebih rapi dan konsisten:',
+        ],
+        bullets: [
+          'Link bio TikTok: domainkamu.com/?utm_source=tiktok',
+          'Link bio Instagram: domainkamu.com/?utm_source=instagram',
+          'Link postingan Threads: domainkamu.com/?utm_source=threads',
+          'Link deskripsi YouTube: domainkamu.com/?utm_source=youtube',
+          'Link halaman Facebook: domainkamu.com/?utm_source=facebook',
+        ],
+        chart: {
+          title: 'Keunggulan Akurasi Atribusi & Ringannya Script (Ilustrasi Perbandingan)',
+          subtitle: 'Skala 0–100 untuk kecepatan muat, kenyamanan privasi, dan keterbacaan trafik sosmed/AI',
+          xAxisLabel: 'Skor Performa Relatif',
+          bars: [
+            { label: 'Cookie-Free + UTM (Rekomendasi)', value: 94, displayValue: '0.94', color: '#0071e3' },
+            { label: 'Referrer Standar Tanpa UTM', value: 64, displayValue: '0.64', color: '#5e5ce6' },
+            { label: 'Script Berat Berbasis Cookie', value: 52, displayValue: '0.52', color: '#ff9f0a' },
+            { label: 'Tanpa Pelacakan Atribusi', value: 18, displayValue: '0.18', color: '#ff3b30' },
+          ],
+          footnote: 'Ilustrasi kerangka evaluasi teknis AMEX SEO untuk website modern & mobile-first.',
+        },
+      },
+      {
+        id: 'pasang-1-baris-script-amex',
+        heading: 'Cara mengaktifkan pelacakan otomatis di AMEX SEO',
+        paragraphs: [
+          'Anda tidak perlu konfigurasi rumit. Cukup tempelkan satu baris script cookie-free AMEX SEO di dalam tag head website Anda. Setiap kunjungan dari kelima platform sosial media tersebut — termasuk parameter utm_source — otomatis tercatat rapi di dashboard Web Analytics.',
+          'Jika ingin melacak aksi penting seperti klik tombol daftar atau WhatsApp, cukup tambahkan event kustom ringan window.amexSeo?.track("klik_daftar") pada tombol Anda. Developer juga dapat menarik ringkasan datanya lewat Public API GET /api/v1/analytics hanya dengan 1 kredit (Rp10) per request.',
+        ],
+        callout: {
+          title: 'Bonus: Deteksi AI Referrals Otomatis',
+          body: 'Script yang sama juga langsung mengenali pengunjung yang datang dari ChatGPT, Perplexity, Gemini, Claude, dan Copilot tanpa perlu instalasi tambahan.',
+        },
+        linkCta: {
+          label: 'Lihat Detail API Analytics & Social Referrals',
+          href: '/#public-api',
+        },
+      },
+      {
+        id: 'kesimpulan-social-analytics',
+        heading: 'Kesimpulan: Fokus pada kanal yang terbukti membawa hasil',
+        paragraphs: [
+          'Anda tidak harus viral di semua platform sekaligus. Dengan mengetahui secara pasti apakah konversi terbaik datang dari Threads, TikTok, Instagram, YouTube, atau Facebook, waktu dan anggaran konten Anda bisa difokuskan ke kanal yang paling menguntungkan.',
+          'Mulai rapikan link bio dengan utm_source hari ini, pasang pelacakan ringan tanpa cookie, dan biarkan data nyata yang memandu strategi konten berikutnya.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Apakah menambahkan utm_source memengaruhi peringkat SEO website di Google?',
+        a: 'Tidak, selama halaman utama Anda memiliki tag canonical yang mengarah ke URL bersih (tanpa parameter UTM).',
+      },
+      {
+        q: 'Platform sosial media apa saja yang otomatis dikenali oleh AMEX SEO?',
+        a: 'AMEX SEO otomatis mengelompokkan pengunjung dari Threads, Instagram, TikTok, YouTube, dan Facebook — baik lewat document.referrer maupun parameter utm_source.',
+      },
+      {
+        q: 'Apakah data social referral bisa diambil lewat API untuk laporan klien?',
+        a: 'Ya. Endpoint GET /api/v1/analytics?site=domainkamu.com&days=30 mengembalikan ringkasan pageview, AI referrals, socialBreakdown (5 platform), negara teratas, dan custom events dengan biaya hanya 1 kredit (Rp10).',
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
