@@ -403,7 +403,7 @@ export const BLOG_POSTS: BlogPost[] = [
     readTimeMinutes: 5,
     author: 'Tim AMEX SEO',
     authorRole: 'SEO & AI Search Research • PT KASIO KARYA BANGSA',
-    coverImage: '/blog/geo-ai-search-2026.jpg',
+    coverImage: '/blog/aeo-answer-engine-optimization.jpg',
     coverAlt: 'Ilustrasi Answer Engine Optimization (AEO) dan voice search bergaya minimalis Apple',
     tldr: 'AEO (Answer Engine Optimization) adalah praktik mengoptimalkan konten agar langsung dipilih sebagai jawaban instan oleh Google Featured Snippets, People Also Ask, asisten suara (Siri/Google Assistant), dan mesin penjawab AI.',
     keywords: [

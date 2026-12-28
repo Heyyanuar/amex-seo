@@ -1,0 +1,46 @@
+# AMEX SEO
+
+> Platform SEO, AEO (Answer Engine Optimization), dan GEO (Generative Engine Optimization) modern yang dirancang untuk bisnis, kreator, agensi, dan developer di Indonesia serta Asia. Dioperasikan oleh PT KASIO KARYA BANGSA.
+
+Website: https://amexseo.my.id
+Contact / CS: halo@amexseo.my.id
+Language: Bahasa Indonesia (id-ID) & English (en)
+
+## Fitur Utama
+- **Keyword Explorer Gratis**: Riset volume bulanan, Keyword Difficulty (KD), Organic CTR, rating frekuensi, dan daftar pertanyaan Google lintas 28+ negara Asia & global.
+- **Live Site Audit**: Crawl HTML asli dan integrasi Google PageSpeed Insights (Performance, SEO, LCP, CLS, INP).
+- **Web Analytics Cookie-Free**: Pelacakan pengunjung tanpa cookie dengan deteksi otomatis referral AI (ChatGPT, Perplexity, Gemini, Claude, Copilot) dan 5 platform sosial media (Threads, Instagram, TikTok, YouTube, Facebook) plus dukungan parameter `utm_source`.
+- **Rank Tracker & Live Competitor Benchmark**: Terintegrasi Google Search Console (OAuth) untuk data klik, impresi, CTR, dan posisi asli, serta perbandingan live melawan domain kompetitor.
+- **Superadmin & Billing Midtrans**: Pembayaran lokal dalam Rupiah (QRIS, Virtual Account, E-Wallet) atas nama PT KASIO KARYA BANGSA.
+
+## Paket & Harga
+- **Free (Rp0/bulan)**: 1 proyek, 3 Keyword Explorer/hari, 3 Live Site Audit/hari, 10.000 pageview Analytics/bulan.
+- **Pro (Rp99.000/bulan)**: 5 proyek, Keyword Explorer & Live Site Audit unlimited, 200.000 pageview Analytics/bulan, 150 tracked keywords, export CSV/PDF.
+- **Agency (Rp399.000/bulan)**: 25 proyek klien, semua fitur Pro terbuka, 1.000.000+ pageview Analytics/bulan, dukungan prioritas.
+- **Public API Pay-as-you-go (Rp50.000 / 5.000 kredit)**: Kredit tanpa masa kedaluwarsa, bayar via QRIS/VA Midtrans.
+
+## Public API v1 (Wajib header `x-api-key`)
+- `GET https://amexseo.my.id/api/v1/keywords?q={keyword}&hl=id&gl=ID` — Google Suggest & pertanyaan lintas Asia (1 kredit / Rp10).
+- `POST https://amexseo.my.id/api/v1/geo-check` — Cek izin crawler AI di `robots.txt` (`GPTBot`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`, `CCBot`), `llms.txt`, JSON-LD, dan AI referrals 30 hari (3 kredit / Rp30).
+- `GET https://amexseo.my.id/api/v1/analytics?site={domain}&days=30` — Ringkasan trafik cookie-free, AI referrals, social referrals (Threads, Instagram, TikTok, YouTube, Facebook), negara teratas, dan custom events (1 kredit / Rp10).
+- `GET https://amexseo.my.id/api/v1/youtube-seo?q={keyword}&region=ID` atau `?handle=@channel` — Riset video, engagement rate, 15 SEO tags teratas, dan statistik channel YouTube (2 kredit / Rp20).
+
+## Halaman Edukasi & Blog
+- [Blog AMEX SEO](https://amexseo.my.id/blog)
+  - [Apa Itu GEO? Cara Agar Brand Anda Direkomendasikan ChatGPT, Perplexity & Google AI Overviews](https://amexseo.my.id/blog/apa-itu-geo-cara-brand-muncul-di-chatgpt-perplexity-ai-overviews)
+  - [Kenapa Strategi SEO & Keyword di Indonesia Berbeda dari Pasar Global](https://amexseo.my.id/blog/kenapa-strategi-seo-keyword-indonesia-berbeda-dari-pasar-global)
+  - [Cara Melacak Trafik dari TikTok, Threads, Instagram, YouTube & Facebook Tanpa Cookie](https://amexseo.my.id/blog/cara-melacak-trafik-tiktok-threads-instagram-youtube-facebook-tanpa-cookie)
+  - [Apa Itu AEO (Answer Engine Optimization)? Cara Menang di Featured Snippet, Voice Search & Mesin Jawaban AI](https://amexseo.my.id/blog/apa-itu-aeo-answer-engine-optimization-featured-snippet-ai)
+- [AMEX SEO Learning Center & Glosarium](https://amexseo.my.id/learn)
+  - [Bab 1: SEO & GEO 101](https://amexseo.my.id/learn/seo-dan-geo-101)
+  - [Bab 2: Cara Kerja Google & AI Search](https://amexseo.my.id/learn/cara-kerja-google-dan-ai-search)
+  - [Bab 3: Riset Keyword & Search Intent](https://amexseo.my.id/learn/riset-keyword-dan-search-intent)
+  - [Bab 4: On-Page SEO & Struktur Konten](https://amexseo.my.id/learn/on-page-seo-dan-struktur-konten)
+  - [Bab 5: Technical SEO, Core Web Vitals & llms.txt](https://amexseo.my.id/learn/technical-seo-dan-core-web-vitals)
+  - [Bab 6: Mengukur Hasil SEO, Traffic AI & Sosial Media](https://amexseo.my.id/learn/mengukur-performa-seo-dan-atribusi)
+
+## Legal & Kebijakan
+- [Kebijakan Privasi](https://amexseo.my.id/privacy)
+- [Syarat & Ketentuan](https://amexseo.my.id/terms)
+- [Kebijakan Refund](https://amexseo.my.id/refund)
+- [Sitemap XML](https://amexseo.my.id/sitemap.xml)
