@@ -21,12 +21,13 @@ export async function GET(req: NextRequest) {
 
   const [usersRes, usageRes, auditsRes] = await Promise.all([
     db
-      .prepare('SELECT uid, email, display_name, role, created_at, last_login_at FROM users ORDER BY last_login_at DESC LIMIT 200')
+      .prepare('SELECT uid, email, display_name, role, plan, created_at, last_login_at FROM users ORDER BY last_login_at DESC LIMIT 200')
       .all<{
         uid: string;
         email: string;
         display_name: string;
         role: string;
+        plan: string;
         created_at: string;
         last_login_at: string;
       }>(),

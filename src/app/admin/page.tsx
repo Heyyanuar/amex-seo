@@ -19,6 +19,7 @@ interface AdminOverview {
     email: string;
     display_name: string;
     role: string;
+    plan?: string;
     created_at: string;
     last_login_at: string;
   }[];
@@ -180,6 +181,7 @@ function AdminContent() {
                 <th className="py-2.5 pr-4 font-medium">Name</th>
                 <th className="py-2.5 px-3 font-medium">Email</th>
                 <th className="py-2.5 px-3 font-medium">Role</th>
+                <th className="py-2.5 px-3 font-medium">Plan</th>
                 <th className="py-2.5 px-3 font-medium">Created</th>
                 <th className="py-2.5 pl-3 font-medium text-right">Last Login</th>
               </tr>
@@ -200,6 +202,11 @@ function AdminContent() {
                       {u.role}
                     </span>
                   </td>
+                  <td className="py-3 px-3">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                      {u.plan || 'free'}
+                    </span>
+                  </td>
                   <td className="py-3 px-3 text-xs text-[var(--text-tertiary)] tabular-nums">
                     {fmtDate(u.created_at)}
                   </td>
@@ -210,7 +217,7 @@ function AdminContent() {
               ))}
               {(!data || data.users.length === 0) && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-sm text-[var(--text-tertiary)]">
+                  <td colSpan={6} className="py-8 text-center text-sm text-[var(--text-tertiary)]">
                     Belum ada user tercatat.
                   </td>
                 </tr>

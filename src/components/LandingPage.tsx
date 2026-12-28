@@ -23,6 +23,7 @@ import {
 import { useApp } from './AppProvider';
 import { formatNumber } from '@/lib/export';
 import { COUNTRY_LOCALES } from '@/lib/countries';
+import { PLANS } from '@/lib/plans';
 import type { FrequencyRating, KeywordResearchResponse, SiteIssue } from '@/lib/types';
 
 const FREE_LIMIT_KEY = 'amex_seo_free_searches_v1';
@@ -359,6 +360,12 @@ export function LandingPage() {
                 className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
               >
                 {lang === 'id' ? 'Fitur' : 'Features'}
+              </a>
+              <a
+                href="#pricing"
+                className="px-3 py-1.5 rounded-full hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
+              >
+                {lang === 'id' ? 'Harga' : 'Pricing'}
               </a>
               <a
                 href="#faq"
@@ -968,6 +975,82 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* Pricing Section (Free / Pro / Agency — Midtrans QRIS & VA) */}
+      <section id="pricing" className="max-w-[1080px] mx-auto px-4 sm:px-6 py-16 w-full">
+        <div className="text-center max-w-[620px] mx-auto mb-10">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#0071e3]">
+            {lang === 'id' ? 'Harga Transparan' : 'Simple Pricing'}
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">
+            {lang === 'id' ? 'Pilih paket sesuai pertumbuhan Anda.' : 'Pick the plan that fits your growth.'}
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)] mt-2">
+            {lang === 'id'
+              ? 'Pembayaran aman via Midtrans (QRIS, Virtual Account, E-Wallet) oleh PT KASIO KARYA BANGSA.'
+              : 'Secure payments via Midtrans (QRIS, Virtual Account, E-Wallet) operated by PT KASIO KARYA BANGSA.'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+          {PLANS.map((plan) => (
+            <div
+              key={plan.id}
+              className={`bento-card p-6 sm:p-7 flex flex-col justify-between gap-6 ${
+                plan.highlighted
+                  ? 'ring-2 ring-[#0071e3] bg-[var(--surface-elevated)] shadow-2xl'
+                  : ''
+              }`}
+            >
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold tracking-tight">{plan.name}</h3>
+                  {plan.highlighted && (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#0071e3] text-white">
+                      {lang === 'id' ? 'Paling Populer' : 'Most Popular'}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
+                    {lang === 'id' ? plan.priceLabelId : plan.priceLabelEn}
+                  </span>
+                  <span className="text-xs text-[var(--text-tertiary)]">
+                    / {lang === 'id' ? 'bulan' : 'month'}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  {lang === 'id' ? plan.descId : plan.descEn}
+                </p>
+                <ul className="flex flex-col gap-2.5 text-xs text-[var(--text-primary)] pt-2 border-t border-[var(--border-hairline)]">
+                  {(lang === 'id' ? plan.featuresId : plan.featuresEn).map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <Link
+                href="/login"
+                className={`w-full py-2.5 rounded-full text-sm font-medium text-center transition ${
+                  plan.highlighted
+                    ? 'bg-[#0071e3] hover:bg-[#0077ed] text-white shadow-sm'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)]'
+                }`}
+              >
+                {plan.id === 'free'
+                  ? lang === 'id'
+                    ? 'Mulai Gratis'
+                    : 'Start Free'
+                  : lang === 'id'
+                  ? `Pilih ${plan.name}`
+                  : `Choose ${plan.name}`}
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* GEO-Friendly FAQ Section */}
       <section id="faq" className="max-w-[820px] mx-auto px-4 sm:px-6 py-12 w-full">
         <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-center mb-8">
@@ -1011,9 +1094,17 @@ export function LandingPage() {
       {/* Minimal Apple Footer */}
       <footer className="mt-auto border-t border-[var(--border-hairline)] glass-panel">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--text-tertiary)]">
-          <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-            <Sparkles className="w-3.5 h-3.5 text-[#0071e3]" />
-            AMEX SEO © 2026 — Indonesia & Asia
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+            <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+              <Sparkles className="w-3.5 h-3.5 text-[#0071e3]" />
+              AMEX SEO © 2026
+            </span>
+            <span className="hidden sm:inline opacity-40">•</span>
+            <span>
+              {lang === 'id'
+                ? 'Produk digital di bawah naungan PT KASIO KARYA BANGSA'
+                : 'A digital product operated by PT KASIO KARYA BANGSA'}
+            </span>
           </div>
           <div className="flex items-center gap-5">
             <a href="#free-tools" className="hover:text-[var(--text-primary)] transition">
