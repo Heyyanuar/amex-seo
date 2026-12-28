@@ -87,12 +87,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     e.preventDefault();
     if (!projName.trim() || !projDomain.trim()) return;
     try {
-      await createProject({ name: projName, domain: projDomain });
+      const domainClean = projDomain.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+      await createProject({ name: projName, domain: domainClean });
+      // Auto-scan the newly added domain in the background (Live Crawler + Google PageSpeed)
+      fetch('/api/audit-live', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: `https://${domainClean}`, withPageSpeed: true, strategy: 'mobile' }),
+      }).catch(() => {});
       setProjName('');
       setProjDomain('');
       setNewProjModal(false);
       setProjectMenuOpen(false);
-      showToast(lang === 'id' ? 'Proyek baru berhasil disimpan!' : 'New project saved!');
+      showToast(
+        lang === 'id'
+          ? 'Proyek disimpan! Live Audit sedang berjalan otomatis...'
+          : 'Project saved! Running Live Audit automatically...'
+      );
     } catch (err) {
       showToast(err instanceof Error ? err.message : lang === 'id' ? 'Gagal menambah proyek.' : 'Failed to add project.');
     }

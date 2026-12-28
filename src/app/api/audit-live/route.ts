@@ -467,11 +467,61 @@ export async function POST(req: NextRequest) {
 
     const db = await getD1();
     let storedInD1 = false;
+    const cwvPayload = pageSpeed && !pageSpeed.error
+      ? [
+          {
+            metric: 'LCP',
+            value: pageSpeed.lcpMs != null ? Number((pageSpeed.lcpMs / 1000).toFixed(2)) : 0,
+            unit: 's',
+            thresholdGood: 2.5,
+            thresholdWarn: 4.0,
+            status:
+              pageSpeed.lcpMs == null || pageSpeed.lcpMs <= 2500
+                ? 'good'
+                : pageSpeed.lcpMs <= 4000
+                ? 'needs_improvement'
+                : 'poor',
+            descriptionId: 'Kecepatan muat elemen visual utama (Largest Contentful Paint).',
+            descriptionEn: 'Loading speed of the largest visible element (Largest Contentful Paint).',
+          },
+          {
+            metric: 'CLS',
+            value: pageSpeed.cls ?? 0,
+            unit: '',
+            thresholdGood: 0.1,
+            thresholdWarn: 0.25,
+            status:
+              (pageSpeed.cls ?? 0) <= 0.1
+                ? 'good'
+                : (pageSpeed.cls ?? 0) <= 0.25
+                ? 'needs_improvement'
+                : 'poor',
+            descriptionId: 'Stabilitas tata letak visual saat halaman dimuat.',
+            descriptionEn: 'Visual stability preventing unexpected layout shifts.',
+          },
+          {
+            metric: 'INP',
+            value: pageSpeed.inpMs ?? 0,
+            unit: 'ms',
+            thresholdGood: 200,
+            thresholdWarn: 500,
+            status:
+              (pageSpeed.inpMs ?? 0) <= 200
+                ? 'good'
+                : (pageSpeed.inpMs ?? 0) <= 500
+                ? 'needs_improvement'
+                : 'poor',
+            descriptionId: 'Responsivitas halaman terhadap interaksi pengguna.',
+            descriptionEn: 'Responsiveness to user clicks, taps, and keyboard input.',
+          },
+        ]
+      : [];
+
     if (db) {
       try {
         await db
           .prepare(
-            'INSERT INTO audit_history (url, status, ttfb_ms, html_size_kb, health_score, issues_count, title, crawled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO audit_history (url, status, ttfb_ms, html_size_kb, health_score, issues_count, title, crawled_at, issues_json, cwv_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
           )
           .bind(
             response.url,
@@ -481,7 +531,9 @@ export async function POST(req: NextRequest) {
             finalScore,
             issues.length,
             title.slice(0, 200),
-            crawledAt
+            crawledAt,
+            JSON.stringify(issues),
+            JSON.stringify(cwvPayload)
           )
           .run();
         storedInD1 = true;

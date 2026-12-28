@@ -191,10 +191,11 @@ export function BentoDashboard() {
     let cancelled = false;
     setLoading(true);
 
+    const domainQuery = activeProject?.domain ? `&domain=${encodeURIComponent(activeProject.domain)}` : '';
     Promise.all([
       fetch(`/api/analytics?projectId=${projectId}&range=30d`).then((r) => r.json()),
       fetch(`/api/rank-tracker?projectId=${projectId}`).then((r) => r.json()),
-      fetch(`/api/site-audit?projectId=${projectId}`).then((r) => r.json()),
+      fetch(`/api/site-audit?projectId=${projectId}${domainQuery}`).then((r) => r.json()),
     ])
       .then(([aData, rData, sData]) => {
         if (cancelled) return;
@@ -207,10 +208,10 @@ export function BentoDashboard() {
         if (!cancelled) setLoading(false);
       });
 
-    return () => {
+      return () => {
       cancelled = true;
     };
-  }, [activeProject?.id]);
+  }, [activeProject?.id, activeProject?.domain]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -402,14 +403,16 @@ export function BentoDashboard() {
           </div>
         );
 
-      case 'trafficTrend':
+      case 'trafficTrend': {
+        const domain = activeProject?.domain || 'domainkamu.com';
+        const snippet = `<script async src="https://amexseo.my.id/analytics.js" data-site="${domain}"></script>`;
         return (
           <div className="flex flex-col gap-4 h-full">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold tracking-tight">{widgetTitles.trafficTrend}</h3>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  {activeProject?.domain} • {dict.common.range30d}
+                  {domain} • {dict.common.range30d}
                 </p>
               </div>
               <div className="flex items-center gap-4 text-xs">
@@ -423,37 +426,66 @@ export function BentoDashboard() {
                 </span>
               </div>
             </div>
-            <div className="h-[250px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={analytics.timeseries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gradVisitors" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0071e3" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#0071e3" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="gradAi" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#af52de" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#af52de" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(142,142,147,0.18)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: '14px',
-                      border: '1px solid rgba(142,142,147,0.2)',
-                      background: 'var(--surface-elevated)',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Area type="monotone" dataKey="visitors" stroke="#0071e3" strokeWidth={2.5} fill="url(#gradVisitors)" />
-                  <Area type="monotone" dataKey="aiReferrals" stroke="#af52de" strokeWidth={2} fill="url(#gradAi)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            {analytics.timeseries.length === 0 ? (
+              <div className="rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] p-6 flex flex-col items-center justify-center text-center gap-3 min-h-[190px]">
+                <p className="text-sm font-medium">
+                  {lang === 'id'
+                    ? `Belum ada data kunjungan untuk ${domain}`
+                    : `No traffic events yet for ${domain}`}
+                </p>
+                <p className="text-xs text-[var(--text-secondary)] max-w-[520px]">
+                  {lang === 'id'
+                    ? 'Tempelkan 1 baris script cookie-free ini di dalam <head> website Anda agar grafik kunjungan & AI Search otomatis terisi.'
+                    : 'Paste this 1-line cookie-free script inside your website <head> to start streaming live traffic & AI Search data.'}
+                </p>
+                <code className="text-[11px] font-mono px-3 py-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-hairline)] max-w-full overflow-x-auto">
+                  {snippet}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(snippet);
+                    showToast(dict.common.copied);
+                  }}
+                  className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#0071e3] text-white hover:bg-[#0077ed] transition"
+                >
+                  {lang === 'id' ? 'Salin Script Analytics' : 'Copy Analytics Script'}
+                </button>
+              </div>
+            ) : (
+              <div className="h-[250px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={analytics.timeseries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="gradVisitors" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#0071e3" stopOpacity={0.28} />
+                        <stop offset="95%" stopColor="#0071e3" stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="gradAi" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#af52de" stopOpacity={0.28} />
+                        <stop offset="95%" stopColor="#af52de" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(142,142,147,0.18)" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#8e8e93' }} axisLine={false} tickLine={false} />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: '14px',
+                        border: '1px solid rgba(142,142,147,0.2)',
+                        background: 'var(--surface-elevated)',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Area type="monotone" dataKey="visitors" stroke="#0071e3" strokeWidth={2.5} fill="url(#gradVisitors)" />
+                    <Area type="monotone" dataKey="aiReferrals" stroke="#af52de" strokeWidth={2} fill="url(#gradAi)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
         );
+      }
 
       case 'actionPlan': {
         const topIssues = audit.issues.filter((i) => !i.fixed).slice(0, 3);
@@ -473,10 +505,30 @@ export function BentoDashboard() {
             </p>
             <div className="flex flex-col gap-2.5">
               {topIssues.length === 0 ? (
-                <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 p-3 rounded-2xl bg-emerald-500/10">
-                  <CheckCircle2 className="w-4 h-4" />
-                  {lang === 'id' ? 'Semua isu prioritas telah diselesaikan!' : 'All priority issues are marked fixed!'}
-                </div>
+                audit.counts.errors > 0 ? (
+                  <Link
+                    href="/site-audit"
+                    className="flex items-center justify-between gap-2 text-xs text-[var(--accent-text)] font-medium p-3 rounded-2xl bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] transition"
+                  >
+                    <span>
+                      {lang === 'id'
+                        ? `Scan ulang di Site Audit untuk melihat detail ${audit.counts.errors} temuan.`
+                        : `Re-scan in Site Audit to inspect ${audit.counts.errors} findings.`}
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 shrink-0" />
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 p-3 rounded-2xl bg-emerald-500/10">
+                    <CheckCircle2 className="w-4 h-4" />
+                    {audit.lastCrawledAt
+                      ? lang === 'id'
+                        ? 'Tidak ada isu prioritas pada scan terakhir.'
+                        : 'No priority issues found in the latest scan.'
+                      : lang === 'id'
+                      ? 'Jalankan Live Site Audit untuk melihat rekomendasi SEO.'
+                      : 'Run a Live Site Audit to get SEO recommendations.'}
+                  </div>
+                )
               ) : (
                 topIssues.map((iss) => (
                   <div
@@ -519,7 +571,30 @@ export function BentoDashboard() {
               </Link>
             </div>
             <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
-              {ranks.keywords.slice(0, 5).map((kw) => {
+              {ranks.keywords.length === 0 ? (
+                <div className="py-6 flex flex-col items-center text-center gap-3">
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {lang === 'id'
+                      ? 'Belum ada keyword yang dipantau untuk proyek ini.'
+                      : 'No keywords tracked for this project yet.'}
+                  </p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    <Link
+                      href="/keywords"
+                      className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#0071e3] text-white hover:bg-[#0077ed] transition"
+                    >
+                      {lang === 'id' ? 'Riset Keyword' : 'Explore Keywords'}
+                    </Link>
+                    <Link
+                      href="/rank-tracker"
+                      className="px-4 py-1.5 rounded-full text-xs font-medium bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] transition"
+                    >
+                      {lang === 'id' ? '+ Tambah Manual' : '+ Add Keyword'}
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                ranks.keywords.slice(0, 5).map((kw) => {
                 const delta = kw.previousDesktop - kw.positionDesktop;
                 return (
                   <div key={kw.id} className="py-2.5 flex items-center justify-between gap-3">
@@ -560,7 +635,8 @@ export function BentoDashboard() {
                     </div>
                   </div>
                 );
-              })}
+              })
+              )}
             </div>
           </div>
         );
@@ -579,23 +655,31 @@ export function BentoDashboard() {
               </span>
             </div>
             <div className="flex flex-col gap-3">
-              {aiSources.map((src) => (
-                <div key={src.source} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium">{src.source}</span>
-                    <span className="tabular-nums text-[var(--text-secondary)]">
-                      {formatNumber(src.visitors)} •{' '}
-                      <span className="text-emerald-600 dark:text-emerald-400">+{src.delta}%</span>
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-violet-500 to-[#0071e3]"
-                      style={{ width: `${Math.min(100, src.share * 14)}%` }}
-                    />
-                  </div>
+              {aiSources.length === 0 ? (
+                <div className="p-4 rounded-2xl bg-[var(--surface-subtle)] text-xs text-[var(--text-secondary)] leading-relaxed">
+                  {lang === 'id'
+                    ? 'Menunggu trafik referral dari ChatGPT, Perplexity, Gemini, Claude, atau Copilot lewat script analytics.js.'
+                    : 'Waiting for referral traffic from ChatGPT, Perplexity, Gemini, Claude, or Copilot via analytics.js.'}
                 </div>
-              ))}
+              ) : (
+                aiSources.map((src) => (
+                  <div key={src.source} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium">{src.source}</span>
+                      <span className="tabular-nums text-[var(--text-secondary)]">
+                        {formatNumber(src.visitors)} •{' '}
+                        <span className="text-emerald-600 dark:text-emerald-400">+{src.delta}%</span>
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-[#0071e3]"
+                        style={{ width: `${Math.min(100, src.share * 14)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
             <div className="mt-auto pt-2 text-[11px] text-[var(--text-tertiary)] flex items-center justify-between border-t border-[var(--border-hairline)]">
               <span>Google AI Overviews</span>
@@ -619,37 +703,53 @@ export function BentoDashboard() {
                 {dict.common.viewAll}
               </Link>
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              {audit.coreWebVitals.map((cwv) => {
-                const badgeClass =
-                  cwv.status === 'good'
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                    : cwv.status === 'needs_improvement'
-                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                    : 'bg-rose-500/10 text-rose-500';
-                const statusLabel =
-                  cwv.status === 'good'
-                    ? dict.siteAudit.statusGood
-                    : cwv.status === 'needs_improvement'
-                    ? dict.siteAudit.statusWarn
-                    : dict.siteAudit.statusPoor;
-                return (
-                  <div
-                    key={cwv.metric}
-                    className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-1.5"
-                  >
-                    <span className="text-[11px] font-medium text-[var(--text-tertiary)]">{cwv.metric}</span>
-                    <span className="text-xl font-semibold tracking-tight tabular-nums">
-                      {cwv.value}
-                      <span className="text-xs font-normal text-[var(--text-tertiary)] ml-0.5">{cwv.unit}</span>
-                    </span>
-                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full w-fit ${badgeClass}`}>
-                      {statusLabel}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            {audit.coreWebVitals.length === 0 ? (
+              <div className="p-4 rounded-2xl bg-[var(--surface-subtle)] flex items-center justify-between gap-3">
+                <span className="text-xs text-[var(--text-secondary)]">
+                  {lang === 'id'
+                    ? 'Jalankan Live Site Audit untuk mendapatkan LCP, CLS, dan INP asli dari Google PageSpeed.'
+                    : 'Run Live Site Audit to fetch real LCP, CLS, and INP from Google PageSpeed.'}
+                </span>
+                <Link
+                  href="/site-audit"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#0071e3] text-white shrink-0"
+                >
+                  Scan
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-3">
+                {audit.coreWebVitals.map((cwv) => {
+                  const badgeClass =
+                    cwv.status === 'good'
+                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                      : cwv.status === 'needs_improvement'
+                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                      : 'bg-rose-500/10 text-rose-500';
+                  const statusLabel =
+                    cwv.status === 'good'
+                      ? dict.siteAudit.statusGood
+                      : cwv.status === 'needs_improvement'
+                      ? dict.siteAudit.statusWarn
+                      : dict.siteAudit.statusPoor;
+                  return (
+                    <div
+                      key={cwv.metric}
+                      className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-1.5"
+                    >
+                      <span className="text-[11px] font-medium text-[var(--text-tertiary)]">{cwv.metric}</span>
+                      <span className="text-xl font-semibold tracking-tight tabular-nums">
+                        {cwv.value}
+                        <span className="text-xs font-normal text-[var(--text-tertiary)] ml-0.5">{cwv.unit}</span>
+                      </span>
+                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full w-fit ${badgeClass}`}>
+                        {statusLabel}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         );
 
