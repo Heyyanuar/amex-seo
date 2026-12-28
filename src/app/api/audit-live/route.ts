@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getD1 } from '@/lib/d1';
 import type { SiteIssue } from '@/lib/types';
 
 function normalizeUrl(raw: string): string | null {
@@ -371,6 +372,30 @@ export async function POST(req: NextRequest) {
     }
 
     const finalScore = Math.max(0, Math.min(100, score));
+    const crawledAt = new Date().toISOString();
+
+    const db = await getD1();
+    let storedInD1 = false;
+    if (db) {
+      try {
+        await db
+          .prepare(
+            'INSERT INTO audit_history (url, status, ttfb_ms, html_size_kb, health_score, issues_count, title, crawled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+          )
+          .bind(
+            response.url,
+            response.status,
+            ttfbMs,
+            htmlSizeKb,
+            finalScore,
+            issues.length,
+            title.slice(0, 200),
+            crawledAt
+          )
+          .run();
+        storedInD1 = true;
+      } catch {}
+    }
 
     return NextResponse.json({
       url: response.url,
@@ -380,6 +405,7 @@ export async function POST(req: NextRequest) {
       ttfbMs,
       htmlSizeKb,
       healthScore: finalScore,
+      storedInD1,
       signals: {
         title,
         titleLength: title.length,
@@ -396,7 +422,7 @@ export async function POST(req: NextRequest) {
         robots: robots || 'index, follow (default)',
       },
       issues,
-      crawledAt: new Date().toISOString(),
+      crawledAt,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Gagal memindai URL';

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getD1 } from '@/lib/d1';
 
 export interface CollectedEvent {
   site: string;
@@ -50,11 +51,45 @@ export async function OPTIONS() {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const site = searchParams.get('site');
+  const db = await getD1();
+  if (db) {
+    try {
+      const stmt = site
+        ? db
+            .prepare(
+              'SELECT site, event, path, source, is_ai_referral, device, ts FROM analytics_events WHERE site = ? ORDER BY ts DESC LIMIT 50'
+            )
+            .bind(site)
+        : db.prepare(
+            'SELECT site, event, path, source, is_ai_referral, device, ts FROM analytics_events ORDER BY ts DESC LIMIT 50'
+          );
+      const { results } = await stmt.all<{
+        site: string;
+        event: string;
+        path: string;
+        source: string;
+        is_ai_referral: number;
+        device: 'mobile' | 'tablet' | 'desktop';
+        ts: number;
+      }>();
+      const events = (results || []).map((r) => ({
+        site: r.site,
+        event: r.event,
+        path: r.path,
+        source: r.source,
+        isAiReferral: Boolean(r.is_ai_referral),
+        device: r.device,
+        ts: r.ts,
+      }));
+      return NextResponse.json({ storage: 'd1', total: events.length, events }, { headers: corsHeaders });
+    } catch {}
+  }
+
   const events = site
     ? globalEvents.__amexCollectedEvents!.filter((e) => e.site === site)
     : globalEvents.__amexCollectedEvents!;
   return NextResponse.json(
-    { total: events.length, events: events.slice(-50).reverse() },
+    { storage: 'memory', total: events.length, events: events.slice(-50).reverse() },
     { headers: corsHeaders }
   );
 }
@@ -73,11 +108,37 @@ export async function POST(req: NextRequest) {
       device: width < 768 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop',
       ts: Number(body?.ts || Date.now()),
     };
-    globalEvents.__amexCollectedEvents!.push(entry);
-    if (globalEvents.__amexCollectedEvents!.length > 500) {
-      globalEvents.__amexCollectedEvents!.shift();
+
+    const db = await getD1();
+    let storage: 'd1' | 'memory' = 'memory';
+    if (db) {
+      try {
+        await db
+          .prepare(
+            'INSERT INTO analytics_events (site, event, path, source, is_ai_referral, device, ts) VALUES (?, ?, ?, ?, ?, ?, ?)'
+          )
+          .bind(
+            entry.site,
+            entry.event,
+            entry.path,
+            entry.source,
+            entry.isAiReferral ? 1 : 0,
+            entry.device,
+            entry.ts
+          )
+          .run();
+        storage = 'd1';
+      } catch {}
     }
-    return NextResponse.json({ ok: true, entry }, { status: 201, headers: corsHeaders });
+
+    if (storage === 'memory') {
+      globalEvents.__amexCollectedEvents!.push(entry);
+      if (globalEvents.__amexCollectedEvents!.length > 500) {
+        globalEvents.__amexCollectedEvents!.shift();
+      }
+    }
+
+    return NextResponse.json({ ok: true, storage, entry }, { status: 201, headers: corsHeaders });
   } catch {
     return NextResponse.json({ error: 'Invalid payload' }, { status: 400, headers: corsHeaders });
   }

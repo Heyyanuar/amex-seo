@@ -12,6 +12,9 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      DB: bindings.d1({
+        id: "55ea9e2d-d10e-4352-b44e-9f7af12ccf8f",
+      }),
     },
   }),
 });

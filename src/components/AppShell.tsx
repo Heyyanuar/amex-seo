@@ -10,6 +10,7 @@ import {
   TrendingUp,
   ShieldCheck,
   Settings,
+  KeyRound,
   LogOut,
   Moon,
   Sun,
@@ -74,6 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/analytics', label: dict.nav.analytics, icon: BarChart3 },
     { href: '/rank-tracker', label: dict.nav.rankTracker, icon: TrendingUp },
     { href: '/site-audit', label: dict.nav.siteAudit, icon: ShieldCheck },
+    { href: '/developers', label: 'API Keys', icon: KeyRound },
     { href: '/settings', label: dict.nav.settings, icon: Settings },
   ];
 
