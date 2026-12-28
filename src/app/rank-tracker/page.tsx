@@ -24,15 +24,26 @@ import {
   AlertTriangle,
   Sparkles,
   X,
+  Link2,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
 import { exportToCsv, formatNumber } from '@/lib/export';
 import type { RankTrackerResponse } from '@/lib/types';
 
+interface GscDataResponse {
+  connected: boolean;
+  siteUrl?: string | null;
+  range?: string;
+  summary?: { clicks: number; impressions: number; ctr: number; position: number } | null;
+  queries?: { keyword: string; clicks: number; impressions: number; ctr: number; position: number }[];
+  pages?: { url: string; clicks: number; impressions: number; ctr: number; position: number }[];
+}
+
 function RankTrackerContent() {
-  const { dict, lang, activeProject, showToast } = useApp();
+  const { dict, lang, user, activeProject, showToast } = useApp();
   const [data, setData] = useState<RankTrackerResponse | null>(null);
+  const [gsc, setGsc] = useState<GscDataResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [modalOpen, setModalOpen] = useState(false);
@@ -55,6 +66,15 @@ function RankTrackerContent() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (!user?.email) return;
+    const domainParam = activeProject?.domain ? `&domain=${encodeURIComponent(activeProject.domain)}` : '';
+    fetch(`/api/gsc/data?email=${encodeURIComponent(user.email)}${domainParam}`)
+      .then((r) => r.json())
+      .then((json: GscDataResponse) => setGsc(json))
+      .catch(() => {});
+  }, [user?.email, activeProject?.domain]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,6 +166,99 @@ function RankTrackerContent() {
             {dict.rankTracker.addKeyword}
           </button>
         </div>
+      </div>
+
+      {/* Google Search Console OAuth Card (100% Real Google Data) */}
+      <div className="bento-card p-5 sm:p-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-[#0071e3]" />
+              Google Search Console
+              {gsc?.connected && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                  Connected • {gsc.siteUrl}
+                </span>
+              )}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              {gsc?.connected
+                ? `${lang === 'id' ? 'Data asli 28 hari terakhir dari Google' : 'Live 28-day data from Google'} (${gsc.range || ''})`
+                : lang === 'id'
+                ? 'Hubungkan akun Google Search Console untuk menarik klik, impresi, CTR, dan posisi keyword asli.'
+                : 'Connect Google Search Console to pull real clicks, impressions, CTR, and keyword positions.'}
+            </p>
+          </div>
+          <a
+            href={`/api/gsc/connect?email=${encodeURIComponent(user?.email || '')}`}
+            className="px-4 py-2 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1.5 shadow-sm transition shrink-0"
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            {gsc?.connected
+              ? lang === 'id'
+                ? 'Hubungkan Ulang GSC'
+                : 'Reconnect GSC'
+              : lang === 'id'
+              ? 'Hubungkan Google Search Console'
+              : 'Connect Google Search Console'}
+          </a>
+        </div>
+
+        {gsc?.connected && gsc.summary && (
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[11px] text-[var(--text-tertiary)]">Total Klik (28h)</div>
+                <div className="text-2xl font-semibold tabular-nums">{gsc.summary.clicks.toLocaleString()}</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[11px] text-[var(--text-tertiary)]">Total Impresi</div>
+                <div className="text-2xl font-semibold tabular-nums">{gsc.summary.impressions.toLocaleString()}</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[11px] text-[var(--text-tertiary)]">CTR Rata-rata</div>
+                <div className="text-2xl font-semibold tabular-nums">{gsc.summary.ctr}%</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[11px] text-[var(--text-tertiary)]">Posisi Rata-rata</div>
+                <div className="text-2xl font-semibold tabular-nums">#{gsc.summary.position}</div>
+              </div>
+            </div>
+
+            {gsc.queries && gsc.queries.length > 0 && (
+              <div className="table-wrapper">
+                <table className="text-sm">
+                  <thead>
+                    <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] border-b border-[var(--border-hairline)]">
+                      <th className="py-2 pr-3 font-medium">Keyword (Google Asli)</th>
+                      <th className="py-2 px-3 font-medium text-right">Klik</th>
+                      <th className="py-2 px-3 font-medium text-right">Impresi</th>
+                      <th className="py-2 px-3 font-medium text-right">CTR</th>
+                      <th className="py-2 pl-3 font-medium text-right">Posisi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
+                    {gsc.queries.slice(0, 15).map((q) => (
+                      <tr key={q.keyword}>
+                        <td className="py-2.5 pr-3 font-medium">{q.keyword}</td>
+                        <td className="py-2.5 px-3 text-right font-semibold tabular-nums">{q.clicks}</td>
+                        <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-secondary)]">
+                          {q.impressions}
+                        </td>
+                        <td className="py-2.5 px-3 text-right tabular-nums">{q.ctr}%</td>
+                        <td className="py-2.5 pl-3 text-right">
+                          <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-xs font-semibold tabular-nums">
+                            #{q.position}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       {/* KPI Strip */}
