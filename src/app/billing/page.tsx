@@ -41,6 +41,15 @@ function BillingContent() {
   const [loading, setLoading] = useState(true);
   const [busyPlan, setBusyPlan] = useState<PlanId | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [selectedPlanParam, setSelectedPlanParam] = useState<PlanId | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const raw = new URLSearchParams(window.location.search).get('plan');
+    if (raw === 'pro' || raw === 'agency') {
+      setSelectedPlanParam(raw);
+    }
+  }, []);
 
   const loadBilling = useCallback(async () => {
     if (!user?.email) return;
@@ -128,6 +137,39 @@ function BillingContent() {
           {lang === 'id' ? 'Paket Aktif' : 'Active Plan'}: {activePlan}
         </div>
       </div>
+
+      {/* Selected Plan Prompt (when arriving from Landing Page Pilih Pro / Pilih Agency) */}
+      {selectedPlanParam && activePlan !== selectedPlanParam && (
+        <div className="bento-card p-4 sm:p-5 bg-[var(--accent-soft)] border border-[#0071e3]/30 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm">
+            <span className="font-semibold text-[var(--text-primary)]">
+              {lang === 'id'
+                ? `Lanjutkan checkout paket ${selectedPlanParam.toUpperCase()}?`
+                : `Continue checkout for ${selectedPlanParam.toUpperCase()} plan?`}
+            </span>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              {lang === 'id'
+                ? 'Klik tombol di samping untuk membuka halaman pembayaran Midtrans Snap (QRIS, VA, E-Wallet).'
+                : 'Click the button to open Midtrans Snap checkout (QRIS, Virtual Account, E-Wallet).'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={busyPlan === selectedPlanParam}
+              onClick={() => {
+                const target = selectedPlanParam;
+                setSelectedPlanParam(null);
+                handleCheckout(target);
+              }}
+              className="px-5 py-2 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1.5 shadow-sm transition disabled:opacity-60"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              {lang === 'id' ? 'Bayar Sekarang via Midtrans' : 'Pay Now via Midtrans'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Pricing Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">

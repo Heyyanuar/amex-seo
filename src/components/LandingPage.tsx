@@ -99,7 +99,7 @@ export function LandingPage() {
     }
     if (!user?.email) {
       (window as unknown as { amexSeo?: { track?: (e: string) => void } }).amexSeo?.track?.('klik_daftar');
-      router.push(`/login?next=${encodeURIComponent('/billing')}`);
+      router.push(`/login?next=${encodeURIComponent(`/billing?plan=${planId}`)}`);
       return;
     }
     setBusyPlan(planId);
