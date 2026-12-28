@@ -80,6 +80,17 @@ function DevelopersContent() {
   -H "x-api-key: YOUR_AMEX_API_KEY" \\
   -d '{"keywords":["aplikasi kasir gratis","cara pakai aplikasi kasir","aplikasi kasir terbaik"]}'`;
 
+  const curlKeywordsV1 = `curl "${baseUrl}/api/v1/keywords?q=aplikasi+kasir&hl=id&gl=ID" \\
+  -H "x-api-key: YOUR_AMEX_API_KEY"`;
+
+  const curlGeoV1 = `curl -X POST ${baseUrl}/api/v1/geo-check \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: YOUR_AMEX_API_KEY" \\
+  -d '{"domain":"kasio.id"}'`;
+
+  const curlAnalyticsV1 = `curl "${baseUrl}/api/v1/analytics?site=kasio.id&days=30" \\
+  -H "x-api-key: YOUR_AMEX_API_KEY"`;
+
   if (!isSuperadminEmail(user?.email)) {
     return (
       <div className="bento-card p-8 text-center">
@@ -219,12 +230,73 @@ function DevelopersContent() {
         </div>
       </div>
 
+      {/* Pay-as-you-go Credit Model */}
+      <div className="bento-card p-5 sm:p-6 flex flex-col gap-3">
+        <h2 className="text-base font-semibold tracking-tight">
+          {lang === 'id' ? 'Skema Kredit Pay-as-you-go (Rp50.000 = 5.000 Kredit)' : 'Pay-as-you-go Credit Pricing'}
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+            <div className="font-semibold">Keyword Suggest</div>
+            <div className="text-[var(--text-secondary)] mt-0.5">1 kredit / req (Rp10)</div>
+          </div>
+          <div className="p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+            <div className="font-semibold">Analytics Reader</div>
+            <div className="text-[var(--text-secondary)] mt-0.5">1 kredit / req (Rp10)</div>
+          </div>
+          <div className="p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+            <div className="font-semibold">Keyword Cluster</div>
+            <div className="text-[var(--text-secondary)] mt-0.5">1 kredit / req (Rp10)</div>
+          </div>
+          <div className="p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+            <div className="font-semibold">GEO / AI Check</div>
+            <div className="text-[var(--text-secondary)] mt-0.5">3 kredit / req (Rp30)</div>
+          </div>
+        </div>
+      </div>
+
       {/* API Quick Docs */}
       <div className="bento-card p-5 sm:p-6 flex flex-col gap-4">
         <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
           <Terminal className="w-4 h-4 text-violet-500" />
-          {lang === 'id' ? 'Contoh Penggunaan Public API' : 'Public API Quick Reference'}
+          {lang === 'id' ? 'Contoh Penggunaan Public API v1' : 'Public API v1 Quick Reference'}
         </h2>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span>GET /api/v1/keywords — Google Suggest Indonesia & Asia (1 credit)</span>
+            <button type="button" onClick={() => copyText(curlKeywordsV1, 'kwv1')} className="text-[var(--accent-text)] inline-flex items-center gap-1">
+              {copied === 'kwv1' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />} Copy
+            </button>
+          </div>
+          <pre className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-mono overflow-x-auto">
+            <code>{curlKeywordsV1}</code>
+          </pre>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span>POST /api/v1/geo-check — AI Search & GEO Visibility (3 credits)</span>
+            <button type="button" onClick={() => copyText(curlGeoV1, 'geov1')} className="text-[var(--accent-text)] inline-flex items-center gap-1">
+              {copied === 'geov1' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />} Copy
+            </button>
+          </div>
+          <pre className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-mono overflow-x-auto">
+            <code>{curlGeoV1}</code>
+          </pre>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span>GET /api/v1/analytics — Cookie-Free Analytics & AI Referrals (1 credit)</span>
+            <button type="button" onClick={() => copyText(curlAnalyticsV1, 'anav1')} className="text-[var(--accent-text)] inline-flex items-center gap-1">
+              {copied === 'anav1' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />} Copy
+            </button>
+          </div>
+          <pre className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-xs font-mono overflow-x-auto">
+            <code>{curlAnalyticsV1}</code>
+          </pre>
+        </div>
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs font-medium">

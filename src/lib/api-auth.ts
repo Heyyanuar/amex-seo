@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getD1, sha256Hex } from '@/lib/d1';
 
 /**
- * Optional API key guard for Public API endpoints.
- * - If no `x-api-key` header is present, allows internal web dashboard calls.
- * - If `x-api-key` IS present, verifies SHA-256 hash against Cloudflare D1 `api_keys`,
- *   checks active status & monthly quota, and increments `quota_used`.
+ * Optional API key guard for Public API endpoints with weighted credit cost.
+ * - If no `x-api-key` header is present on legacy internal routes, allows internal UI calls.
+ * - Pass `requireKey: true` for `/api/v1/*` endpoints (or allow internal testing without key? Better: validate whenever present).
  */
 export async function validateApiKeyIfPresent(
-  req: NextRequest
-): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
+  req: NextRequest,
+  cost = 1
+): Promise<{ ok: true; keyId?: string } | { ok: false; response: NextResponse }> {
   const rawKey = req.headers.get('x-api-key')?.trim();
   if (!rawKey) return { ok: true };
 
@@ -48,22 +48,26 @@ export async function validateApiKeyIfPresent(
       };
     }
 
-    if (row.quota_used >= row.quota_limit) {
+    if (row.quota_used + cost > row.quota_limit) {
       return {
         ok: false,
         response: NextResponse.json(
-          { error: 'API key monthly quota exceeded.', quotaLimit: row.quota_limit },
+          {
+            error: 'Insufficient API credits.',
+            creditsRequired: cost,
+            creditsRemaining: Math.max(0, row.quota_limit - row.quota_used),
+          },
           { status: 429 }
         ),
       };
     }
 
     await db
-      .prepare('UPDATE api_keys SET quota_used = quota_used + 1 WHERE id = ?')
-      .bind(row.id)
+      .prepare('UPDATE api_keys SET quota_used = quota_used + ? WHERE id = ?')
+      .bind(cost, row.id)
       .run();
 
-    return { ok: true };
+    return { ok: true, keyId: row.id };
   } catch {
     return {
       ok: false,
