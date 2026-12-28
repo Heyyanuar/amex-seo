@@ -1176,7 +1176,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 bento-card p-6 bg-[#1d1d1f] text-white flex flex-col justify-between gap-4">
+          <div className="lg:col-span-6 rounded-[24px] p-6 bg-[#1d1d1f] text-white border border-white/10 shadow-xl flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between text-xs text-white/70 mb-3">
                 <span className="inline-flex items-center gap-1.5 font-medium text-white">
