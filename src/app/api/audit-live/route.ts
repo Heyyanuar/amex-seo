@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { validateApiKeyIfPresent } from '@/lib/api-auth';
 import { getD1 } from '@/lib/d1';
 import type { SiteIssue } from '@/lib/types';
 
@@ -132,6 +133,8 @@ function extractMeta(html: string, name: string, attr: 'name' | 'property' = 'na
 }
 
 export async function POST(req: NextRequest) {
+  const keyCheck = await validateApiKeyIfPresent(req);
+  if (!keyCheck.ok) return keyCheck.response;
   try {
     const body = await req.json();
     const targetUrl = normalizeUrl(String(body?.url || ''));

@@ -105,10 +105,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/analytics', label: dict.nav.analytics, icon: BarChart3 },
     { href: '/rank-tracker', label: dict.nav.rankTracker, icon: TrendingUp },
     { href: '/site-audit', label: dict.nav.siteAudit, icon: ShieldCheck },
-    { href: '/developers', label: 'API Keys', icon: KeyRound },
     { href: '/billing', label: 'Billing', icon: CreditCard },
     ...(isSuperadminEmail(user.email)
-      ? [{ href: '/admin', label: 'Superadmin', icon: Crown }]
+      ? [
+          { href: '/developers', label: 'API Keys', icon: KeyRound },
+          { href: '/admin', label: 'Superadmin', icon: Crown },
+        ]
       : []),
     { href: '/settings', label: dict.nav.settings, icon: Settings },
   ];

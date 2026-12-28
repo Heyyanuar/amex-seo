@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Plus, Trash2, Copy, Check, Database, Terminal } from 'lucide-react';
+import { KeyRound, Plus, Trash2, Copy, Check, Terminal } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
+import { isSuperadminEmail } from '@/lib/admin';
 
 interface ApiKeyItem {
   id: string;
@@ -17,9 +18,9 @@ interface ApiKeyItem {
 }
 
 function DevelopersContent() {
-  const { lang, showToast } = useApp();
+  const { user, lang, showToast } = useApp();
   const [keys, setKeys] = useState<ApiKeyItem[]>([]);
-  const [storage, setStorage] = useState<'d1' | 'memory'>('memory');
+  const [, setStorage] = useState<'d1' | 'memory'>('memory');
   const [name, setName] = useState('');
   const [plan, setPlan] = useState<'free' | 'pro' | 'agency'>('free');
   const [createdKey, setCreatedKey] = useState<string | null>(null);
@@ -71,11 +72,29 @@ function DevelopersContent() {
 
   const curlAudit = `curl -X POST ${baseUrl}/api/audit-live \\
   -H "Content-Type: application/json" \\
+  -H "x-api-key: YOUR_AMEX_API_KEY" \\
   -d '{"url":"https://example.com"}'`;
 
   const curlCluster = `curl -X POST ${baseUrl}/api/cluster \\
   -H "Content-Type: application/json" \\
+  -H "x-api-key: YOUR_AMEX_API_KEY" \\
   -d '{"keywords":["aplikasi kasir gratis","cara pakai aplikasi kasir","aplikasi kasir terbaik"]}'`;
+
+  if (!isSuperadminEmail(user?.email)) {
+    return (
+      <div className="bento-card p-8 text-center">
+        <KeyRound className="w-8 h-8 mx-auto text-[var(--text-tertiary)] mb-3" />
+        <h1 className="text-lg font-semibold">
+          {lang === 'id' ? 'Segera Hadir untuk Publik' : 'Coming Soon'}
+        </h1>
+        <p className="text-sm text-[var(--text-secondary)] mt-1">
+          {lang === 'id'
+            ? 'Manajemen Public API Keys saat ini sedang dalam tahap internal.'
+            : 'Public API key management is currently in internal preview.'}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -90,10 +109,6 @@ function DevelopersContent() {
               : 'Manage API keys (stored securely in Cloudflare D1 with SHA-256 hashing) and endpoint docs.'}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
-          <Database className="w-3.5 h-3.5" />
-          Storage: {storage === 'd1' ? 'Cloudflare D1 (APAC)' : 'Local Memory'}
-        </span>
       </div>
 
       {/* Create Key Form */}

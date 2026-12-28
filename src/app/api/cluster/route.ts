@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { validateApiKeyIfPresent } from '@/lib/api-auth';
 import type { SearchIntent } from '@/lib/types';
 
 function detectIntent(kw: string): SearchIntent {
@@ -26,6 +27,8 @@ function detectTopic(kw: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const keyCheck = await validateApiKeyIfPresent(req);
+  if (!keyCheck.ok) return keyCheck.response;
   try {
     const body = await req.json();
     const rawList: string[] = Array.isArray(body?.keywords)
