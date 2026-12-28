@@ -31,7 +31,7 @@ function AnalyticsContent() {
   const [data, setData] = useState<WebAnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const projectId = activeProject?.id || 'proj-kasirku';
+  const projectId = activeProject?.id || 'default';
 
   useEffect(() => {
     let cancelled = false;

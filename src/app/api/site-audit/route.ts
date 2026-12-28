@@ -3,13 +3,13 @@ import { getSiteAudit, recrawlSite, toggleSiteIssue } from '@/lib/seo-engine';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const projectId = searchParams.get('projectId') || 'proj-kasirku';
+  const projectId = searchParams.get('projectId') || 'default';
   return NextResponse.json(getSiteAudit(projectId));
 }
 
 export async function PATCH(req: NextRequest) {
   const body = await req.json();
-  const projectId = body?.projectId || 'proj-kasirku';
+  const projectId = body?.projectId || 'default';
   if (body?.action === 'recrawl') {
     return NextResponse.json(recrawlSite(projectId));
   }

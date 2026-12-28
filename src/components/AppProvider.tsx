@@ -20,7 +20,6 @@ interface AppContextValue {
   signInEmail: (email: string, password: string) => Promise<void>;
   signUpEmail: (name: string, email: string, password: string) => Promise<void>;
   signInGoogle: () => Promise<void>;
-  signInDemo: (name?: string) => void;
   signOut: () => Promise<void>;
   lang: Language;
   setLang: (lang: Language) => void;
@@ -39,7 +38,6 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const DEMO_USER_KEY = 'amex_seo_demo_user';
 const LANG_KEY = 'amex_seo_lang';
 const PROJECT_KEY = 'amex_seo_active_project';
 const THEME_KEY = 'color-scheme';
@@ -58,7 +56,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>('id');
   const [theme, setThemeState] = useState<ThemePreference>('system');
   const [projects, setProjects] = useState<Project[]>([]);
-  const [activeProjectId, setActiveProjectIdState] = useState<string>('proj-kasirku');
+  const [activeProjectId, setActiveProjectIdState] = useState<string>('');
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -166,125 +164,66 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshProjects();
   }, [refreshProjects]);
 
-  // Auth listener (Firebase Auth if configured, else local demo profile)
+  // Strict Firebase Auth listener (no demo fallback)
   useEffect(() => {
-    if (isFirebaseConfigured && auth) {
-      const unsub = onAuthStateChanged(auth, (fbUser) => {
-        if (fbUser) {
-          setUser({
-            uid: fbUser.uid,
-            email: fbUser.email || 'user@amexseo.id',
-            displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'AMEX User',
-            photoURL: fbUser.photoURL,
-            provider: 'firebase',
-          });
-        } else {
-          try {
-            const rawDemo = localStorage.getItem(DEMO_USER_KEY);
-            setUser(rawDemo ? JSON.parse(rawDemo) : null);
-          } catch {
-            setUser(null);
-          }
-        }
-        setAuthReady(true);
-      });
-      return () => unsub();
-    } else {
-      try {
-        const rawDemo = localStorage.getItem(DEMO_USER_KEY);
-        if (rawDemo) {
-          setUser(JSON.parse(rawDemo));
-        } else {
-          setUser(null);
-        }
-      } catch {
+    if (!isFirebaseConfigured || !auth) {
+      setUser(null);
+      setAuthReady(true);
+      return;
+    }
+
+    const unsub = onAuthStateChanged(auth, (fbUser) => {
+      if (fbUser) {
+        setUser({
+          uid: fbUser.uid,
+          email: fbUser.email || '',
+          displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'User',
+          photoURL: fbUser.photoURL,
+          provider: 'firebase',
+        });
+      } else {
         setUser(null);
       }
       setAuthReady(true);
+    });
+    return () => unsub();
+  }, []);
+
+  const signInEmail = useCallback(async (email: string, password: string) => {
+    if (!isFirebaseConfigured || !auth) {
+      throw new Error('Firebase Auth is not configured.');
     }
+    await signInWithEmailAndPassword(auth, email, password);
   }, []);
 
-  const signInDemo = useCallback((name?: string) => {
-    const demo: AuthUserProfile = {
-      uid: 'demo-amex-001',
-      email: 'yanuar@amexseo.id',
-      displayName: name || 'Yanuar',
-      photoURL: null,
-      provider: 'demo',
-    };
-    setUser(demo);
-    try {
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(demo));
-    } catch {}
+  const signUpEmail = useCallback(async (name: string, email: string, password: string) => {
+    if (!isFirebaseConfigured || !auth) {
+      throw new Error('Firebase Auth is not configured.');
+    }
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name });
+    setUser({
+      uid: cred.user.uid,
+      email: cred.user.email || email,
+      displayName: name,
+      photoURL: cred.user.photoURL,
+      provider: 'firebase',
+    });
   }, []);
-
-  const signInEmail = useCallback(
-    async (email: string, password: string) => {
-      if (isFirebaseConfigured && auth) {
-        await signInWithEmailAndPassword(auth, email, password);
-        return;
-      }
-      const demo: AuthUserProfile = {
-        uid: `demo-${Date.now()}`,
-        email,
-        displayName: email.split('@')[0] || 'User',
-        photoURL: null,
-        provider: 'demo',
-      };
-      setUser(demo);
-      try {
-        localStorage.setItem(DEMO_USER_KEY, JSON.stringify(demo));
-      } catch {}
-    },
-    []
-  );
-
-  const signUpEmail = useCallback(
-    async (name: string, email: string, password: string) => {
-      if (isFirebaseConfigured && auth) {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await updateProfile(cred.user, { displayName: name });
-        setUser({
-          uid: cred.user.uid,
-          email: cred.user.email || email,
-          displayName: name,
-          photoURL: cred.user.photoURL,
-          provider: 'firebase',
-        });
-        return;
-      }
-      const demo: AuthUserProfile = {
-        uid: `demo-${Date.now()}`,
-        email,
-        displayName: name || email.split('@')[0] || 'User',
-        photoURL: null,
-        provider: 'demo',
-      };
-      setUser(demo);
-      try {
-        localStorage.setItem(DEMO_USER_KEY, JSON.stringify(demo));
-      } catch {}
-    },
-    []
-  );
 
   const signInGoogle = useCallback(async () => {
-    if (isFirebaseConfigured && auth && googleProvider) {
-      await signInWithPopup(auth, googleProvider);
-      return;
+    if (!isFirebaseConfigured || !auth || !googleProvider) {
+      throw new Error('Firebase Auth is not configured.');
     }
-    signInDemo('Yanuar (Google Demo)');
-  }, [signInDemo]);
+    await signInWithPopup(auth, googleProvider);
+  }, []);
 
   const signOut = useCallback(async () => {
-    if (isFirebaseConfigured && auth && user?.provider === 'firebase') {
+    if (isFirebaseConfigured && auth) {
       await firebaseSignOut(auth);
     }
-    try {
-      localStorage.removeItem(DEMO_USER_KEY);
-    } catch {}
     setUser(null);
-  }, [user]);
+  }, []);
 
   const activeProject = projects.find((p) => p.id === activeProjectId) || projects[0] || null;
   const dict = getDict(lang);
@@ -298,7 +237,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         signInEmail,
         signUpEmail,
         signInGoogle,
-        signInDemo,
         signOut,
         lang,
         setLang,

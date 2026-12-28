@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {dict.common.project}
             </div>
             <div className="text-sm font-medium text-[var(--text-primary)] truncate">
-              {activeProject?.domain || 'kasirku.id'}
+              {activeProject ? activeProject.domain : lang === 'id' ? 'Belum ada proyek' : 'No project yet'}
             </div>
           </div>
           <ChevronDown className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
@@ -197,7 +197,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             }`}
           />
           <span className="truncate">
-            {isFirebaseConfigured ? dict.common.firebaseMode : dict.common.demoMode}
+            {isFirebaseConfigured ? dict.common.firebaseMode : 'Firebase Auth'}
           </span>
         </div>
 
@@ -273,10 +273,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="hidden sm:flex items-center gap-2 text-xs text-[var(--text-secondary)] truncate">
               <span className="font-medium text-[var(--text-primary)]">
-                {activeProject?.name || 'KasirKu POS'}
+                {activeProject ? activeProject.name : dict.brand}
               </span>
-              <span className="opacity-40">/</span>
-              <span className="truncate">{activeProject?.domain || 'kasirku.id'}</span>
+              {activeProject && (
+                <>
+                  <span className="opacity-40">/</span>
+                  <span className="truncate">{activeProject.domain}</span>
+                </>
+              )}
             </div>
           </div>
 

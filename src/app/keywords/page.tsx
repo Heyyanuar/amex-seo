@@ -88,7 +88,7 @@ function KeywordsContent() {
   };
 
   const handleTrack = async (kw: string) => {
-    const projectId = activeProject?.id || 'proj-kasirku';
+    const projectId = activeProject?.id || 'default';
     await fetch('/api/rank-tracker', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -39,7 +39,7 @@ function RankTrackerContent() {
   const [newKw, setNewKw] = useState('');
   const [newUrl, setNewUrl] = useState('/');
 
-  const projectId = activeProject?.id || 'proj-kasirku';
+  const projectId = activeProject?.id || 'default';
 
   const loadData = useCallback(async () => {
     setLoading(true);

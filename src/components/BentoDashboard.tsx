@@ -187,7 +187,7 @@ export function BentoDashboard() {
 
   // Fetch all dashboard metrics
   useEffect(() => {
-    const projectId = activeProject?.id || 'proj-kasirku';
+    const projectId = activeProject?.id || 'default';
     let cancelled = false;
     setLoading(true);
 

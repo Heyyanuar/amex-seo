@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Sparkles, ArrowRight, Globe, ShieldCheck, BarChart3, Search } from 'lucide-react';
+import { Sparkles, ArrowRight, Globe, ShieldCheck, BarChart3, Search, ArrowLeft } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { dict, lang, setLang, signInEmail, signUpEmail, signInGoogle, signInDemo, isFirebaseConfigured } =
-    useApp();
+  const { dict, lang, setLang, signInEmail, signUpEmail, signInGoogle } = useApp();
 
   const [tab, setTab] = useState<'signin' | 'signup'>('signin');
   const [name, setName] = useState('');
@@ -50,6 +50,15 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+      {/* Top left back to landing */}
+      <Link
+        href="/"
+        className="fixed top-5 left-5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-panel border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        {lang === 'id' ? 'Beranda' : 'Home'}
+      </Link>
+
       {/* Top right language toggle */}
       <div className="fixed top-5 right-5 flex items-center p-1 rounded-full glass-panel border border-[var(--border-hairline)]">
         <Globe className="w-3.5 h-3.5 text-[var(--text-tertiary)] ml-2 mr-1" />
@@ -90,31 +99,31 @@ export default function LoginPage() {
             </h1>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               {lang === 'id'
-                ? 'Riset keyword & pertanyaan Google, analitik bebas cookie, rank tracker desktop/mobile, hingga audit teknis lengkap dengan solusi prioritas.'
-                : 'Keyword & question discovery, cookie-free web analytics, desktop/mobile rank tracking, and automated site audits with prioritized fixes.'}
+                ? 'Riset keyword & pertanyaan Google, analitik bebas cookie, rank tracker desktop/mobile, hingga audit teknis lengkap dengan Google PageSpeed Insights.'
+                : 'Keyword & question discovery, cookie-free web analytics, desktop/mobile rank tracking, and live site audits powered by Google PageSpeed Insights.'}
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 mt-8">
             <div className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
               <Search className="w-4 h-4 text-[#0071e3] mb-2" />
-              <div className="text-lg font-semibold tabular-nums">27.1K</div>
-              <div className="text-[11px] text-[var(--text-tertiary)]">Keyword Vol</div>
+              <div className="text-sm font-semibold">Keywords</div>
+              <div className="text-[11px] text-[var(--text-tertiary)]">Explorer</div>
             </div>
             <div className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
               <BarChart3 className="w-4 h-4 text-emerald-500 mb-2" />
-              <div className="text-lg font-semibold tabular-nums">9.4%</div>
-              <div className="text-[11px] text-[var(--text-tertiary)]">AI Referrals</div>
+              <div className="text-sm font-semibold">Analytics</div>
+              <div className="text-[11px] text-[var(--text-tertiary)]">Cookie-free</div>
             </div>
             <div className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
               <ShieldCheck className="w-4 h-4 text-violet-500 mb-2" />
-              <div className="text-lg font-semibold tabular-nums">84%</div>
-              <div className="text-[11px] text-[var(--text-tertiary)]">Health Score</div>
+              <div className="text-sm font-semibold">Site Audit</div>
+              <div className="text-[11px] text-[var(--text-tertiary)]">PageSpeed</div>
             </div>
           </div>
         </div>
 
-        {/* Right Auth Card */}
+        {/* Right Auth Card (Firebase Auth Only) */}
         <div className="lg:col-span-6 bento-card p-6 sm:p-8 flex flex-col justify-center">
           <div className="flex lg:hidden items-center gap-2.5 mb-6">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0071e3] to-[#409cff] flex items-center justify-center text-white">
@@ -155,7 +164,7 @@ export default function LoginPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Yanuar"
+                  placeholder={lang === 'id' ? 'Nama lengkap' : 'Full name'}
                   className="w-full px-4 py-2.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
                 />
               </div>
@@ -206,30 +215,14 @@ export default function LoginPage() {
             <span className="flex-1 h-px bg-[var(--border-hairline)]" />
           </div>
 
-          <div className="flex flex-col gap-2.5">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleGoogle}
-              className="w-full py-2.5 rounded-full bg-[var(--surface-elevated)] hover:bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm font-medium transition"
-            >
-              {dict.login.googleBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                signInDemo('Yanuar');
-                router.replace('/');
-              }}
-              className="w-full py-2.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] hover:opacity-90 text-sm font-medium transition"
-            >
-              {dict.login.demoBtn}
-            </button>
-          </div>
-
-          <p className="mt-4 text-[11px] text-[var(--text-tertiary)] leading-relaxed text-center">
-            {isFirebaseConfigured ? dict.settings.authConfigured : dict.login.demoHint}
-          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleGoogle}
+            className="w-full py-2.5 rounded-full bg-[var(--surface-elevated)] hover:bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm font-medium transition"
+          >
+            {dict.login.googleBtn}
+          </button>
         </div>
       </div>
     </div>

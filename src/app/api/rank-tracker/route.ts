@@ -3,13 +3,13 @@ import { addTrackedKeyword, getRankTracker, removeTrackedKeyword } from '@/lib/s
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const projectId = searchParams.get('projectId') || 'proj-kasirku';
+  const projectId = searchParams.get('projectId') || 'default';
   return NextResponse.json(getRankTracker(projectId));
 }
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const projectId = body?.projectId || 'proj-kasirku';
+  const projectId = body?.projectId || 'default';
   if (!body?.keyword) {
     return NextResponse.json({ error: 'Keyword is required' }, { status: 400 });
   }
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const projectId = searchParams.get('projectId') || 'proj-kasirku';
+  const projectId = searchParams.get('projectId') || 'default';
   const id = searchParams.get('id');
   if (!id) {
     return NextResponse.json({ error: 'id is required' }, { status: 400 });

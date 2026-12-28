@@ -4,7 +4,7 @@ import type { TimeRange } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const projectId = searchParams.get('projectId') || 'proj-kasirku';
+  const projectId = searchParams.get('projectId') || 'default';
   const range = (searchParams.get('range') || '30d') as TimeRange;
 
   const data = getWebAnalytics(projectId, range);

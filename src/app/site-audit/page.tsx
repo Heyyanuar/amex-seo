@@ -70,7 +70,7 @@ function SiteAuditContent() {
   const [liveResult, setLiveResult] = useState<LiveAuditResult | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
 
-  const projectId = activeProject?.id || 'proj-kasirku';
+  const projectId = activeProject?.id || 'default';
 
   const loadAudit = useCallback(async () => {
     setLoading(true);
