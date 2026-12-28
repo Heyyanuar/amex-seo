@@ -15,15 +15,22 @@ export interface ApiKeyRecord {
 const memKeys = globalThis as unknown as { __amexApiKeys?: (ApiKeyRecord & { keyHash: string })[] };
 if (!memKeys.__amexApiKeys) memKeys.__amexApiKeys = [];
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const ownerEmail = (searchParams.get('ownerEmail') || '').trim().toLowerCase();
   const db = await getD1();
   if (db) {
     try {
-      const { results } = await db
-        .prepare(
-          'SELECT id, name, key_prefix, plan, quota_limit, quota_used, active, created_at FROM api_keys ORDER BY created_at DESC'
-        )
-        .all<{
+      const stmt = ownerEmail
+        ? db
+            .prepare(
+              'SELECT id, name, key_prefix, plan, quota_limit, quota_used, active, created_at FROM api_keys WHERE owner_email = ? ORDER BY created_at DESC'
+            )
+            .bind(ownerEmail)
+        : db.prepare(
+            'SELECT id, name, key_prefix, plan, quota_limit, quota_used, active, created_at FROM api_keys ORDER BY created_at DESC'
+          );
+      const { results } = await stmt.all<{
           id: string;
           name: string;
           key_prefix: string;
@@ -62,6 +69,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const name = String(body?.name || '').trim();
+    const ownerEmail = body?.ownerEmail ? String(body.ownerEmail).trim().toLowerCase() : null;
     const plan = body?.plan === 'pro' ? 'pro' : body?.plan === 'agency' ? 'agency' : 'free';
     const quotaLimit = plan === 'agency' ? 100000 : plan === 'pro' ? 10000 : 1000;
 
@@ -81,9 +89,9 @@ export async function POST(req: NextRequest) {
       try {
         await db
           .prepare(
-            'INSERT INTO api_keys (id, name, key_prefix, key_hash, plan, quota_limit, quota_used, active, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 1, ?)'
+            'INSERT INTO api_keys (id, name, key_prefix, key_hash, plan, quota_limit, quota_used, active, owner_email, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 1, ?, ?)'
           )
-          .bind(id, name, prefix, keyHash, plan, quotaLimit, createdAt)
+          .bind(id, name, prefix, keyHash, plan, quotaLimit, ownerEmail, createdAt)
           .run();
         storage = 'd1';
       } catch {}

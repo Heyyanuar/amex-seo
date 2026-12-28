@@ -52,7 +52,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Distinct prefix so AMEX SEO never collides with Kasio POS orders on the same Midtrans account
-    const shortCode = planId === 'test' ? 'TST' : plan.id === 'agency' ? 'AGY' : 'PRO';
+    const isCredits = planId === 'credits5k';
+    const shortCode = planId === 'test' ? 'TST' : isCredits ? 'CRD' : plan.id === 'agency' ? 'AGY' : 'PRO';
+    const storedPlan = isCredits ? 'credits5k' : plan.id;
     const orderId = `AMEX-${shortCode}-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
 
     const origin = new URL(req.url).origin;
@@ -78,7 +80,9 @@ export async function POST(req: NextRequest) {
             id: `amex-seo-${plan.id}`,
             price: plan.priceIdr,
             quantity: 1,
-            name: `AMEX SEO ${plan.name} (1 Bulan)`,
+            name: isCredits
+              ? `AMEX SEO ${plan.name}`
+              : `AMEX SEO ${plan.name} (1 Bulan)`,
             merchant_name: 'PT KASIO KARYA BANGSA',
           },
         ],
@@ -124,7 +128,7 @@ export async function POST(req: NextRequest) {
           orderId,
           userUid || null,
           userEmail,
-          plan.id,
+          storedPlan,
           plan.priceIdr,
           snapJson.token || null,
           snapJson.redirect_url,

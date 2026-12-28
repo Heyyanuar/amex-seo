@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const [userRow, txRes] = await Promise.all([
-      db.prepare('SELECT plan FROM users WHERE email = ?').bind(email).first<{ plan: string }>(),
+      db.prepare('SELECT plan, COALESCE(api_credits, 0) as api_credits FROM users WHERE email = ?').bind(email).first<{ plan: string; api_credits: number }>(),
       db
         .prepare(
           'SELECT order_id, plan, amount, status, redirect_url, created_at, updated_at FROM transactions WHERE user_email = ? ORDER BY created_at DESC LIMIT 30'
@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       plan: userRow?.plan || 'free',
+      apiCredits: Number(userRow?.api_credits || 0),
       transactions: (txRes.results || []).map((t) => ({
         orderId: t.order_id,
         plan: t.plan,

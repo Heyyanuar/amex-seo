@@ -37,9 +37,10 @@ function fmtDate(iso: string) {
 function BillingContent() {
   const { user, lang, showToast } = useApp();
   const [activePlan, setActivePlan] = useState<string>('free');
+  const [apiCredits, setApiCredits] = useState<number>(0);
   const [txs, setTxs] = useState<TxItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyPlan, setBusyPlan] = useState<PlanId | null>(null);
+  const [busyPlan, setBusyPlan] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [selectedPlanParam, setSelectedPlanParam] = useState<PlanId | null>(null);
 
@@ -58,6 +59,7 @@ function BillingContent() {
       const res = await fetch(`/api/billing/me?email=${encodeURIComponent(user.email)}`);
       const json = await res.json();
       setActivePlan(json.plan || 'free');
+      setApiCredits(Number(json.apiCredits || 0));
       setTxs(json.transactions || []);
     } finally {
       setLoading(false);
@@ -68,7 +70,7 @@ function BillingContent() {
     loadBilling();
   }, [loadBilling]);
 
-  const handleCheckout = async (planId: PlanId) => {
+  const handleCheckout = async (planId: PlanId | 'credits5k') => {
     if (!user?.email || planId === 'free') return;
     setBusyPlan(planId);
     try {
@@ -250,6 +252,38 @@ function BillingContent() {
             </div>
           );
         })}
+      </div>
+
+      {/* API Credit Top-Up Card (Pay-as-you-go) */}
+      <div className="bento-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border border-[#0071e3]/20">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#0071e3]">
+            Pay-as-you-go Public API
+          </div>
+          <h2 className="text-base sm:text-lg font-semibold tracking-tight mt-0.5">
+            {lang === 'id' ? 'Top-Up 5.000 Kredit API — Rp50.000' : 'Top-Up 5,000 API Credits — Rp50,000'}
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
+            {lang === 'id'
+              ? `Saldo kredit Anda: ${apiCredits.toLocaleString('id-ID')} kredit. Tanpa masa kedaluwarsa (Keywords/Analytics/Cluster: 1 kredit, GEO Check: 3 kredit).`
+              : `Your credit balance: ${apiCredits.toLocaleString('en-US')} credits. Never expires (Keywords/Analytics/Cluster: 1 credit, GEO Check: 3 credits).`}
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={busyPlan === 'credits5k'}
+          onClick={() => handleCheckout('credits5k')}
+          className="px-5 py-2.5 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1.5 shadow-sm transition disabled:opacity-60 whitespace-nowrap"
+        >
+          <CreditCard className="w-3.5 h-3.5" />
+          {busyPlan === 'credits5k'
+            ? lang === 'id'
+              ? 'Membuka Midtrans...'
+              : 'Opening Midtrans...'
+            : lang === 'id'
+            ? 'Top-Up Rp50.000'
+            : 'Top-Up Rp50,000'}
+        </button>
       </div>
 
       {/* Transaction History */}

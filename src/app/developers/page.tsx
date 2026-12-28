@@ -27,11 +27,12 @@ function DevelopersContent() {
   const [copied, setCopied] = useState<string | null>(null);
 
   const loadKeys = useCallback(async () => {
-    const res = await fetch('/api/keys');
+    const qs = user?.email ? `?ownerEmail=${encodeURIComponent(user.email)}` : '';
+    const res = await fetch(`/api/keys${qs}`);
     const json = await res.json();
     setKeys(json.keys || []);
     if (json.storage) setStorage(json.storage);
-  }, []);
+  }, [user?.email]);
 
   useEffect(() => {
     loadKeys();
@@ -43,7 +44,7 @@ function DevelopersContent() {
     const res = await fetch('/api/keys', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name.trim(), plan }),
+      body: JSON.stringify({ name: name.trim(), plan, ownerEmail: user?.email || null }),
     });
     const json = await res.json();
     if (json.rawKey) {

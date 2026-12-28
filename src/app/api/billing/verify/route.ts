@@ -59,20 +59,33 @@ export async function GET(req: NextRequest) {
     const db = await getD1();
     if (db) {
       const tx = await db
-        .prepare('SELECT user_email, plan FROM transactions WHERE order_id = ?')
+        .prepare('SELECT user_email, plan, status FROM transactions WHERE order_id = ?')
         .bind(orderId)
-        .first<{ user_email: string; plan: string }>();
+        .first<{ user_email: string; plan: string; status: string }>();
+
+      const wasPaid = tx?.status === 'paid';
 
       await db
         .prepare('UPDATE transactions SET status = ?, updated_at = ? WHERE order_id = ?')
         .bind(normalizedStatus, new Date().toISOString(), orderId)
         .run();
 
-      if (isPaid && tx?.user_email && tx?.plan) {
-        await db
-          .prepare('UPDATE users SET plan = ? WHERE email = ?')
-          .bind(tx.plan, tx.user_email)
-          .run();
+      if (isPaid && !wasPaid && tx?.user_email && tx?.plan) {
+        if (tx.plan === 'credits5k') {
+          await db
+            .prepare('UPDATE users SET api_credits = COALESCE(api_credits, 0) + 5000 WHERE email = ?')
+            .bind(tx.user_email)
+            .run();
+          await db
+            .prepare('UPDATE api_keys SET quota_limit = quota_limit + 5000 WHERE owner_email = ? AND active = 1')
+            .bind(tx.user_email)
+            .run();
+        } else {
+          await db
+            .prepare('UPDATE users SET plan = ? WHERE email = ?')
+            .bind(tx.plan, tx.user_email)
+            .run();
+        }
       }
     }
 

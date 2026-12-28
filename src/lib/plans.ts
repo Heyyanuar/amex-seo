@@ -122,7 +122,28 @@ export function getPlanLimits(plan?: string | null): PlanLimits {
 
 export const SUPPORT_EMAIL = 'halo@amexseo.my.id';
 
+export const CREDIT_PACK_5K = {
+  id: 'credits5k',
+  credits: 5000,
+  priceIdr: 50000,
+  labelId: 'Top-Up 5.000 Kredit API',
+  labelEn: 'Top-Up 5,000 API Credits',
+};
+
 export function getPlan(id: string): PlanDefinition | undefined {
+  if (id === 'credits5k') {
+    return {
+      id: 'pro',
+      name: '5.000 API Credits',
+      priceIdr: CREDIT_PACK_5K.priceIdr,
+      priceLabelId: 'Rp50.000',
+      priceLabelEn: '$5',
+      descId: 'Saldo 5.000 kredit API Pay-as-you-go (tanpa masa kedaluwarsa).',
+      descEn: '5,000 Pay-as-you-go API credits (never expires).',
+      featuresId: [],
+      featuresEn: [],
+    };
+  }
   if (id === 'test') {
     return {
       id: 'pro',
