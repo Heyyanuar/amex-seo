@@ -11,11 +11,40 @@ import {
   AlertTriangle,
   Info,
   Activity,
+  Globe,
+  Zap,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
 import { exportToCsv } from '@/lib/export';
 import type { SiteAuditResponse, SiteIssue } from '@/lib/types';
+
+interface LiveAuditResult {
+  url: string;
+  status: number;
+  redirected: boolean;
+  hasHttps: boolean;
+  ttfbMs: number;
+  htmlSizeKb: number;
+  healthScore: number;
+  signals: {
+    title: string;
+    titleLength: number;
+    metaDescription: string;
+    metaDescriptionLength: number;
+    canonical: string;
+    h1Count: number;
+    imgCount: number;
+    missingAltCount: number;
+    totalLinks: number;
+    hasSchema: boolean;
+    hasFaqSchema: boolean;
+    hasViewport: boolean;
+    robots: string;
+  };
+  issues: SiteIssue[];
+  crawledAt: string;
+}
 
 function SiteAuditContent() {
   const { dict, lang, activeProject, refreshProjects, showToast } = useApp();
@@ -23,6 +52,10 @@ function SiteAuditContent() {
   const [loading, setLoading] = useState(true);
   const [recrawling, setRecrawling] = useState(false);
   const [filter, setFilter] = useState<'all' | 'pending' | 'fixed'>('all');
+  const [liveUrl, setLiveUrl] = useState('https://amex-seo.yanuarganipratamax.workers.dev');
+  const [scanningLive, setScanningLive] = useState(false);
+  const [liveResult, setLiveResult] = useState<LiveAuditResult | null>(null);
+  const [liveError, setLiveError] = useState<string | null>(null);
 
   const projectId = activeProject?.id || 'proj-kasirku';
 
@@ -74,6 +107,32 @@ function SiteAuditContent() {
       showToast(lang === 'id' ? 'Audit ulang selesai!' : 'Re-crawl completed!');
     } finally {
       setTimeout(() => setRecrawling(false), 450);
+    }
+  };
+
+  const handleLiveScan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!liveUrl.trim()) return;
+    setScanningLive(true);
+    setLiveError(null);
+    try {
+      const res = await fetch('/api/audit-live', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: liveUrl.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setLiveError(json.error || (lang === 'id' ? 'Gagal memindai URL.' : 'Failed to scan URL.'));
+        setLiveResult(null);
+      } else {
+        setLiveResult(json as LiveAuditResult);
+        showToast(lang === 'id' ? 'Scan URL asli selesai!' : 'Live URL scan completed!');
+      }
+    } catch {
+      setLiveError(lang === 'id' ? 'Tidak dapat terhubung ke server.' : 'Could not reach audit endpoint.');
+    } finally {
+      setScanningLive(false);
     }
   };
 
@@ -137,6 +196,124 @@ function SiteAuditContent() {
             {recrawling ? dict.siteAudit.rechecking : dict.siteAudit.recheck}
           </button>
         </div>
+      </div>
+
+      {/* Live URL Scanner (Real Crawler API) */}
+      <div className="bento-card p-5 sm:p-6 flex flex-col gap-4 no-print">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+              <Zap className="w-4 h-4 text-[#0071e3]" />
+              {lang === 'id' ? 'Live URL Crawler (Scan Website Asli)' : 'Live URL Crawler (Real Website Scan)'}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              {lang === 'id'
+                ? 'Cek status HTTP, TTFB, title, meta description, canonical, H1, alt gambar, & JSON-LD secara langsung.'
+                : 'Inspect real HTTP status, TTFB, title, meta description, canonical, H1, image alt text, & JSON-LD.'}
+            </p>
+          </div>
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
+            POST /api/audit-live
+          </span>
+        </div>
+
+        <form onSubmit={handleLiveScan} className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Globe className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={liveUrl}
+              onChange={(e) => setLiveUrl(e.target.value)}
+              placeholder="https://domainkamu.com"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={scanningLive}
+            className="px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium transition whitespace-nowrap disabled:opacity-70 inline-flex items-center justify-center gap-2"
+          >
+            {scanningLive && <RefreshCw className="w-4 h-4 animate-spin" />}
+            {scanningLive
+              ? lang === 'id'
+                ? 'Memindai...'
+                : 'Scanning...'
+              : lang === 'id'
+              ? 'Scan URL Asli'
+              : 'Scan Live URL'}
+          </button>
+        </form>
+
+        {liveError && (
+          <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 dark:text-rose-400">
+            {liveError}
+          </div>
+        )}
+
+        {liveResult && (
+          <div className="flex flex-col gap-4 pt-3 border-t border-[var(--border-hairline)]">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="p-3 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[10px] uppercase text-[var(--text-tertiary)]">Health Score</div>
+                <div className="text-xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  {liveResult.healthScore}%
+                </div>
+              </div>
+              <div className="p-3 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[10px] uppercase text-[var(--text-tertiary)]">HTTP Status</div>
+                <div className="text-xl font-semibold tabular-nums">{liveResult.status}</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[10px] uppercase text-[var(--text-tertiary)]">TTFB</div>
+                <div className="text-xl font-semibold tabular-nums">{liveResult.ttfbMs} ms</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-[var(--surface-subtle)]">
+                <div className="text-[10px] uppercase text-[var(--text-tertiary)]">HTML Size</div>
+                <div className="text-xl font-semibold tabular-nums">{liveResult.htmlSizeKb} KB</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-[var(--surface-subtle)] col-span-2 sm:col-span-1">
+                <div className="text-[10px] uppercase text-[var(--text-tertiary)]">H1 / Links</div>
+                <div className="text-xl font-semibold tabular-nums">
+                  {liveResult.signals.h1Count} / {liveResult.signals.totalLinks}
+                </div>
+              </div>
+            </div>
+
+            <div className="text-xs text-[var(--text-secondary)] flex flex-col gap-1">
+              <div>
+                <strong className="text-[var(--text-primary)]">Title ({liveResult.signals.titleLength}):</strong>{' '}
+                {liveResult.signals.title || '—'}
+              </div>
+              <div>
+                <strong className="text-[var(--text-primary)]">Meta Desc ({liveResult.signals.metaDescriptionLength}):</strong>{' '}
+                {liveResult.signals.metaDescription || '—'}
+              </div>
+              <div>
+                <strong className="text-[var(--text-primary)]">Issues found:</strong>{' '}
+                {liveResult.issues.length}
+              </div>
+            </div>
+
+            {liveResult.issues.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {liveResult.issues.map((iss) => (
+                  <div
+                    key={iss.id}
+                    className="p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-1"
+                  >
+                    <div className="text-xs font-semibold flex items-center justify-between gap-2">
+                      <span>{lang === 'id' ? iss.titleId : iss.titleEn}</span>
+                      <span className="uppercase text-[10px] opacity-75">{iss.severity}</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">
+                      {lang === 'id' ? iss.solutionId : iss.solutionEn}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Health Score + Smart Summary */}
