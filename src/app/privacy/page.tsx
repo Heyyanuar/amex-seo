@@ -55,8 +55,8 @@ export default function PrivacyPage() {
             </h2>
             <p>
               Pertanyaan terkait privasi dapat dikirimkan ke email resmi kami:{' '}
-              <a href="mailto:yanuarganipratamax@gmail.com" className="text-[var(--accent-text)] underline">
-                yanuarganipratamax@gmail.com
+              <a href="mailto:halo@amexseo.my.id" className="text-[var(--accent-text)] underline">
+                halo@amexseo.my.id
               </a>
               .
             </p>

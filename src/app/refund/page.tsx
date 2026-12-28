@@ -46,8 +46,8 @@ export default function RefundPage() {
             </h2>
             <p>
               Kirimkan <strong>Order ID</strong> (contoh <code>AMEX-PRO-...</code>) dan email akun ke{' '}
-              <a href="mailto:yanuarganipratamax@gmail.com" className="text-[var(--accent-text)] underline">
-                yanuarganipratamax@gmail.com
+              <a href="mailto:halo@amexseo.my.id" className="text-[var(--accent-text)] underline">
+                halo@amexseo.my.id
               </a>
               . Proses verifikasi dan pengembalian dana memakan waktu 3–7 hari kerja.
             </p>
