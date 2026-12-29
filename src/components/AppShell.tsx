@@ -9,6 +9,7 @@ import {
   BarChart3,
   TrendingUp,
   ShieldCheck,
+  FileText,
   Settings,
   KeyRound,
   CreditCard,
@@ -105,6 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/analytics', label: dict.nav.analytics, icon: BarChart3 },
     { href: '/rank-tracker', label: dict.nav.rankTracker, icon: TrendingUp },
     { href: '/site-audit', label: dict.nav.siteAudit, icon: ShieldCheck },
+    { href: '/reports', label: 'Reports', icon: FileText },
     { href: '/billing', label: 'Billing', icon: CreditCard },
     ...(isSuperadminEmail(user.email)
       ? [
