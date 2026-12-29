@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutGrid,
   Search,
+  PenLine,
   BarChart3,
   TrendingUp,
   ShieldCheck,
@@ -103,6 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: '/', label: dict.nav.dashboard, icon: LayoutGrid },
     { href: '/keywords', label: dict.nav.keywords, icon: Search },
+    { href: '/content-optimizer', label: 'Content Optimizer', icon: PenLine },
     { href: '/analytics', label: dict.nav.analytics, icon: BarChart3 },
     { href: '/rank-tracker', label: dict.nav.rankTracker, icon: TrendingUp },
     { href: '/site-audit', label: dict.nav.siteAudit, icon: ShieldCheck },
