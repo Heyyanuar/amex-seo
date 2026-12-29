@@ -815,6 +815,90 @@ function RankTrackerContent() {
           );
         })()}
       </div>
+
+      {/* Quick Win Keyword Suggestions from Google Search Console */}
+      {gscQueries.length > 0 && (() => {
+        const trackedLower = new Set((data?.keywords || []).map((k) => k.keyword.toLowerCase()));
+        const quickWins = gscQueries
+          .filter((q) => q.position >= 4 && q.position <= 20 && !trackedLower.has(q.keyword.toLowerCase()))
+          .sort((a, b) => b.impressions - a.impressions)
+          .slice(0, 3);
+        const fallback =
+          quickWins.length > 0
+            ? quickWins
+            : gscQueries
+                .filter((q) => !trackedLower.has(q.keyword.toLowerCase()))
+                .sort((a, b) => b.impressions - a.impressions)
+                .slice(0, 3);
+        if (fallback.length === 0) return null;
+
+        const handleQuickTrack = async (kw: string) => {
+          const res = await fetch('/api/rank-tracker', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ projectId, keyword: kw, targetUrl: '/' }),
+          });
+          const json = await res.json();
+          if (json.data) setData(json.data);
+          showToast(lang === 'id' ? `"${kw}" ditambahkan ke daftar pantau!` : `"${kw}" added to tracker!`);
+        };
+
+        return (
+          <div className="bento-card p-5 sm:p-6 flex flex-col gap-3 border border-emerald-500/20">
+            <div>
+              <h2 className="text-sm sm:text-base font-semibold tracking-tight flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-500" />
+                {lang === 'id'
+                  ? 'Saran Keyword Quick Win (dari Google Search Console)'
+                  : 'Quick Win Keyword Suggestions (from GSC)'}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {lang === 'id'
+                  ? 'Keyword asli website Anda yang sudah mendapat impresi — dorong konten & internal link untuk menaikkan klik.'
+                  : 'Real queries already getting impressions — optimize content & internal links to boost clicks.'}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {fallback.map((q) => (
+                <div
+                  key={q.keyword}
+                  className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-semibold leading-snug">{q.keyword}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-soft)] text-[var(--accent-text)] tabular-nums shrink-0">
+                        #{q.position}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-tertiary)] mt-1 tabular-nums">
+                      {q.impressions} impresi • {q.clicks} klik • CTR {q.ctr}%
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+                      {q.position >= 4 && q.position <= 20
+                        ? lang === 'id'
+                          ? 'Dekat Top 3! Tambahkan subjudul/FAQ untuk keyword ini.'
+                          : 'Close to Top 3! Add a dedicated section or FAQ.'
+                        : lang === 'id'
+                        ? 'Sering tampil di Google — layak dipantau rutin.'
+                        : 'High visibility in Google — worth tracking closely.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickTrack(q.keyword)}
+                    className="w-full py-1.5 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center justify-center gap-1 transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {lang === 'id' ? 'Pantau Keyword Ini' : 'Track Keyword'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       <div className="bento-card p-5 sm:p-6">
         <h2 className="text-base font-semibold tracking-tight mb-4">{dict.rankTracker.tableTitle}</h2>
         {loading ? (

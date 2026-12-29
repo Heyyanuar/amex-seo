@@ -300,6 +300,77 @@ function KeywordsContent() {
         </div>
       )}
 
+      {/* Golden Opportunity Keyword Recommendations */}
+      {data && data.keywords.length > 0 && (() => {
+        const recs = [...data.keywords]
+          .sort((a, b) => (b.volume / (b.kd + 5)) - (a.volume / (a.kd + 5)))
+          .slice(0, 3);
+        return (
+          <div className="bento-card p-5 sm:p-6 flex flex-col gap-3 border border-emerald-500/20">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm sm:text-base font-semibold tracking-tight flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-emerald-500" />
+                  {lang === 'id' ? 'Rekomendasi Keyword Peluang Terbaik' : 'Top Opportunity Keywords'}
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  {lang === 'id'
+                    ? 'Dipilih otomatis berdasarkan rasio volume pencarian tertinggi dengan persaingan (KD) paling rendah.'
+                    : 'Automatically ranked by highest search volume relative to lowest Keyword Difficulty.'}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {recs.map((kw) => {
+                const isTracked = trackedSet.has(kw.keyword);
+                const reason =
+                  kw.kd <= 30
+                    ? lang === 'id'
+                      ? 'Sering dicari & persaingan rendah — cocok untuk artikel baru.'
+                      : 'High interest & low competition — ideal for a new page.'
+                    : lang === 'id'
+                    ? 'Volume kuat — potensial dijadikan halaman utama/perbandingan.'
+                    : 'Strong search demand — great for a core landing page.';
+                return (
+                  <div
+                    key={kw.id}
+                    className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-semibold leading-snug">{kw.keyword}</span>
+                        <KdPill kd={kw.kd} />
+                      </div>
+                      <div className="text-xs text-[var(--text-tertiary)] mt-1 tabular-nums">
+                        {formatNumber(kw.volume)} / bln
+                      </div>
+                      <p className="text-[11px] text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+                        {reason}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isTracked}
+                      onClick={() => handleTrack(kw.keyword)}
+                      className={`w-full py-1.5 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1 transition ${
+                        isTracked
+                          ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-[#0071e3] hover:bg-[#0077ed] text-white'
+                      }`}
+                    >
+                      {isTracked ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                      {isTracked
+                        ? lang === 'id' ? 'Dipantau' : 'Tracked'
+                        : lang === 'id' ? 'Pantau Keyword Ini' : 'Track Keyword'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Filter Bar & Tab Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
