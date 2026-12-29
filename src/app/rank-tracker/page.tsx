@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   ResponsiveContainer,
   BarChart,
@@ -23,6 +24,8 @@ import {
   X,
   Link2,
   RefreshCw,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
@@ -635,9 +638,183 @@ function RankTrackerContent() {
             </tbody>
           </table>
         </div>
-      </div>
 
-      {/* Tracked Keywords Table */}
+        {/* Actionable Competitor Gap Analysis */}
+        {(() => {
+          const selfRow = compRows.find((r) => r.isSelf);
+          const others = compRows.filter((r) => !r.isSelf);
+          if (!selfRow || others.length === 0) return null;
+
+          const best = [...others].sort((a, b) =>
+            b.healthScore !== a.healthScore ? b.healthScore - a.healthScore : a.ttfbMs - b.ttfbMs
+          )[0];
+
+          const gaps: { severity: 'high' | 'medium' | 'good'; title: string; action: string }[] = [];
+
+          if (best.healthScore > selfRow.healthScore) {
+            gaps.push({
+              severity: 'high',
+              title:
+                lang === 'id'
+                  ? `Health Score Anda tertinggal ${best.healthScore - selfRow.healthScore} poin dari ${best.domain}`
+                  : `Your Health Score is ${best.healthScore - selfRow.healthScore} pts behind ${best.domain}`,
+              action:
+                lang === 'id'
+                  ? `Skor Anda ${selfRow.healthScore}% vs ${best.healthScore}%. Buka Site Audit untuk memperbaiki temuan prioritas tertinggi.`
+                  : `Your score is ${selfRow.healthScore}% vs ${best.healthScore}%. Open Site Audit to resolve top issues.`,
+            });
+          } else {
+            gaps.push({
+              severity: 'good',
+              title:
+                lang === 'id'
+                  ? `Health Score Anda unggul / setara dengan ${best.domain}`
+                  : `Your Health Score beats or matches ${best.domain}`,
+              action:
+                lang === 'id'
+                  ? `Pertahankan skor ${selfRow.healthScore}% dan fokus tambah konten serta otoritas GEO.`
+                  : `Maintain your ${selfRow.healthScore}% score and focus on content & GEO authority.`,
+            });
+          }
+
+          if (best.hasSchema && !selfRow.hasSchema) {
+            gaps.push({
+              severity: 'high',
+              title:
+                lang === 'id'
+                  ? `${best.domain} sudah memakai Schema GEO, website Anda belum`
+                  : `${best.domain} has GEO Schema markup, yours does not`,
+              action:
+                lang === 'id'
+                  ? 'Tambahkan JSON-LD (Organization, SoftwareApplication/Product, & FAQPage) agar lebih mudah dikutip Google & AI Search.'
+                  : 'Add JSON-LD (Organization, Product, & FAQPage) to improve AI Search citations.',
+            });
+          } else if (selfRow.hasSchema && !best.hasSchema) {
+            gaps.push({
+              severity: 'good',
+              title:
+                lang === 'id'
+                  ? `Keunggulan: Anda sudah punya Schema GEO, ${best.domain} belum`
+                  : `Advantage: You have GEO Schema while ${best.domain} does not`,
+              action:
+                lang === 'id'
+                  ? 'Perkuat keunggulan ini dengan memperkaya FAQPage & file /llms.txt.'
+                  : 'Double down with FAQPage schema and a clear /llms.txt file.',
+            });
+          }
+
+          if (selfRow.ttfbMs - best.ttfbMs >= 100) {
+            gaps.push({
+              severity: 'medium',
+              title:
+                lang === 'id'
+                  ? `Respon server (TTFB) Anda ${selfRow.ttfbMs - best.ttfbMs} ms lebih lambat dari ${best.domain}`
+                  : `Your server TTFB is ${selfRow.ttfbMs - best.ttfbMs} ms slower than ${best.domain}`,
+              action:
+                lang === 'id'
+                  ? `TTFB Anda ${selfRow.ttfbMs} ms vs ${best.ttfbMs} ms. Aktifkan cache edge CDN (Cloudflare) atau optimalkan query backend.`
+                  : `Yours: ${selfRow.ttfbMs} ms vs ${best.ttfbMs} ms. Enable CDN edge caching or optimize backend queries.`,
+            });
+          }
+
+          if (selfRow.htmlSizeKb - best.htmlSizeKb >= 40) {
+            gaps.push({
+              severity: 'medium',
+              title:
+                lang === 'id'
+                  ? `Ukuran HTML Anda ${(selfRow.htmlSizeKb - best.htmlSizeKb).toFixed(1)} KB lebih berat`
+                  : `Your HTML payload is ${(selfRow.htmlSizeKb - best.htmlSizeKb).toFixed(1)} KB heavier`,
+              action:
+                lang === 'id'
+                  ? `HTML Anda ${selfRow.htmlSizeKb} KB vs ${best.htmlSizeKb} KB (${best.domain}). Pangkas inline script/CSS yang tidak perlu agar cepat di HP.`
+                  : `Yours: ${selfRow.htmlSizeKb} KB vs ${best.htmlSizeKb} KB. Trim unused inline scripts/CSS for faster mobile loads.`,
+            });
+          }
+
+          if (selfRow.issuesCount > best.issuesCount) {
+            gaps.push({
+              severity: 'medium',
+              title:
+                lang === 'id'
+                  ? `Anda memiliki ${selfRow.issuesCount - best.issuesCount} temuan SEO lebih banyak`
+                  : `You have ${selfRow.issuesCount - best.issuesCount} more SEO issues`,
+              action:
+                lang === 'id'
+                  ? `Terdapat ${selfRow.issuesCount} temuan di ${selfRow.domain} vs ${best.issuesCount} di ${best.domain}.`
+                  : `${selfRow.issuesCount} issues on ${selfRow.domain} vs ${best.issuesCount} on ${best.domain}.`,
+            });
+          }
+
+          if (selfRow.h1Count === 0 || selfRow.h1Count > 1) {
+            gaps.push({
+              severity: 'medium',
+              title:
+                lang === 'id'
+                  ? `Struktur H1 kurang ideal (terdeteksi ${selfRow.h1Count} tag H1)`
+                  : `H1 structure needs attention (${selfRow.h1Count} H1 tags detected)`,
+              action:
+                lang === 'id'
+                  ? 'Gunakan tepat 1 tag H1 utama di halaman agar topik utama mudah dipahami Google & AI.'
+                  : 'Use exactly 1 primary H1 tag so Google & AI understand your main topic.',
+            });
+          }
+
+          return (
+            <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold tracking-tight">
+                    {lang === 'id'
+                      ? `Perbedaan & Apa yang Harus Dilakukan (vs ${best.domain})`
+                      : `Gaps & Action Plan (vs ${best.domain})`}
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-tertiary)]">
+                    {lang === 'id'
+                      ? 'Rekomendasi otomatis berdasarkan hasil scan live terbaru.'
+                      : 'Automatic recommendations based on latest live scan results.'}
+                  </p>
+                </div>
+                <Link
+                  href="/site-audit"
+                  className="text-xs font-medium text-[#0071e3] hover:underline whitespace-nowrap"
+                >
+                  {lang === 'id' ? 'Perbaiki di Site Audit →' : 'Fix in Site Audit →'}
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {gaps.map((g) => (
+                  <div
+                    key={g.title}
+                    className={`p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 ${
+                      g.severity === 'high'
+                        ? 'bg-rose-500/8 border-rose-500/20'
+                        : g.severity === 'good'
+                        ? 'bg-emerald-500/8 border-emerald-500/20'
+                        : 'bg-amber-500/8 border-amber-500/20'
+                    }`}
+                  >
+                    {g.severity === 'good' ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    ) : (
+                      <AlertCircle
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${
+                          g.severity === 'high' ? 'text-rose-500' : 'text-amber-500'
+                        }`}
+                      />
+                    )}
+                    <div>
+                      <div className="font-semibold text-[var(--text-primary)]">{g.title}</div>
+                      <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
+                        {g.action}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+      </div>
       <div className="bento-card p-5 sm:p-6">
         <h2 className="text-base font-semibold tracking-tight mb-4">{dict.rankTracker.tableTitle}</h2>
         {loading ? (
