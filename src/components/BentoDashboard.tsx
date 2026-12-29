@@ -928,7 +928,7 @@ export function BentoDashboard() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
             {(['Threads', 'Instagram', 'TikTok', 'YouTube', 'Facebook'] as const).map((plat) => {
               const matched = (analytics?.sources || []).find((s) =>
-                s.name.toLowerCase().includes(plat.toLowerCase())
+                String(s.source || '').toLowerCase().includes(plat.toLowerCase())
               );
               return (
                 <div
@@ -945,7 +945,9 @@ export function BentoDashboard() {
             <div className="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex flex-col gap-0.5">
               <span className="text-violet-600 dark:text-violet-400 font-medium">AI Search</span>
               <span className="text-lg font-semibold tabular-nums text-violet-700 dark:text-violet-300">
-                {analytics?.summary?.aiReferrals ?? 0}
+                {(analytics?.sources || [])
+                  .filter((s) => s.category === 'ai')
+                  .reduce((sum, s) => sum + (Number(s.visitors) || 0), 0)}
               </span>
             </div>
           </div>
