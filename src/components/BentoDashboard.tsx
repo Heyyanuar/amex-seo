@@ -900,6 +900,144 @@ export function BentoDashboard() {
           </div>
         </SortableContext>
       </DndContext>
+
+      {/* Actionable Growth Row: Social & AI Referrals + Quick Wins Hari Ini */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        {/* Social & AI Referrals Card */}
+        <div className="lg:col-span-6 bento-card p-5 sm:p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+                <Bot className="w-4 h-4 text-violet-500" />
+                {lang === 'id' ? 'Social & AI Referrals' : 'Social & AI Referrals'}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {lang === 'id'
+                  ? 'Trafik dari Threads, IG, TikTok, YouTube, FB & mesin AI (30 hari).'
+                  : 'Traffic from Threads, IG, TikTok, YouTube, FB & AI assistants (30d).'}
+              </p>
+            </div>
+            <Link
+              href="/analytics"
+              className="text-xs font-medium text-[#0071e3] hover:underline whitespace-nowrap"
+            >
+              {lang === 'id' ? 'Lihat Semua →' : 'View All →'}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            {(['Threads', 'Instagram', 'TikTok', 'YouTube', 'Facebook'] as const).map((plat) => {
+              const matched = (analytics?.sources || []).find((s) =>
+                s.name.toLowerCase().includes(plat.toLowerCase())
+              );
+              return (
+                <div
+                  key={plat}
+                  className="p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-0.5"
+                >
+                  <span className="text-[var(--text-secondary)]">{plat}</span>
+                  <span className="text-lg font-semibold tabular-nums">
+                    {matched ? matched.visitors : 0}
+                  </span>
+                </div>
+              );
+            })}
+            <div className="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex flex-col gap-0.5">
+              <span className="text-violet-600 dark:text-violet-400 font-medium">AI Search</span>
+              <span className="text-lg font-semibold tabular-nums text-violet-700 dark:text-violet-300">
+                {analytics?.summary?.aiReferrals ?? 0}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Wins & Daily Recommendations Card */}
+        <div className="lg:col-span-6 bento-card p-5 sm:p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-500" />
+                {lang === 'id' ? 'Quick Wins & Rekomendasi Hari Ini' : 'Quick Wins & Today’s Actions'}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {lang === 'id'
+                  ? 'Langkah prioritas gabungan dari Site Audit, GSC & GEO.'
+                  : 'Prioritized actions combined from Site Audit, GSC & GEO.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2.5 text-xs">
+            {(() => {
+              const items: { title: string; desc: string; href: string; cta: string; badge: string }[] = [];
+              const pendingIssue = (audit?.issues || []).find((i) => !i.fixed);
+              if (pendingIssue) {
+                items.push({
+                  badge: 'Site Audit',
+                  title: lang === 'id' ? pendingIssue.titleId : pendingIssue.titleEn,
+                  desc: lang === 'id' ? pendingIssue.solutionId : pendingIssue.solutionEn,
+                  href: '/site-audit',
+                  cta: lang === 'id' ? 'Perbaiki' : 'Fix',
+                });
+              }
+              const gscWin = (gsc?.queries || [])
+                .filter((q) => q.position >= 4 && q.position <= 20)
+                .sort((a, b) => b.impressions - a.impressions)[0];
+              if (gscWin) {
+                items.push({
+                  badge: 'GSC Quick Win',
+                  title: `"${gscWin.keyword}" (#${gscWin.position})`,
+                  desc:
+                    lang === 'id'
+                      ? `${gscWin.impressions} impresi di Google — tambahkan FAQ/subjudul untuk naik ke Top 3.`
+                      : `${gscWin.impressions} impressions — add an FAQ or section to push into Top 3.`,
+                  href: '/rank-tracker',
+                  cta: lang === 'id' ? 'Pantau' : 'Track',
+                });
+              }
+              if (items.length < 3) {
+                items.push({
+                  badge: 'GEO & AEO',
+                  title:
+                    lang === 'id'
+                      ? 'Pastikan file /llms.txt & Schema JSON-LD aktif'
+                      : 'Ensure /llms.txt & JSON-LD Schema are live',
+                  desc:
+                    lang === 'id'
+                      ? 'Salin template /llms.txt otomatis di halaman Site Audit agar website mudah dikutip AI.'
+                      : 'Copy the auto-generated /llms.txt template in Site Audit for AI citations.',
+                  href: '/site-audit',
+                  cta: lang === 'id' ? 'Buka' : 'Open',
+                });
+              }
+              return items.slice(0, 3).map((it) => (
+                <div
+                  key={it.title}
+                  className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                      {it.badge}
+                    </span>
+                    <div className="font-semibold text-[var(--text-primary)] mt-1 truncate">
+                      {it.title}
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 leading-relaxed line-clamp-2">
+                      {it.desc}
+                    </p>
+                  </div>
+                  <Link
+                    href={it.href}
+                    className="px-3 py-1.5 rounded-full text-[11px] font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white shrink-0 transition"
+                  >
+                    {it.cta}
+                  </Link>
+                </div>
+              ));
+            })()}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
