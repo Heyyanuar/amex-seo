@@ -13,6 +13,9 @@ import {
   Activity,
   Globe,
   Zap,
+  Bot,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useApp } from '@/components/AppProvider';
@@ -69,6 +72,41 @@ function SiteAuditContent() {
   const [scanningLive, setScanningLive] = useState(false);
   const [liveResult, setLiveResult] = useState<LiveAuditResult | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
+  const [llmsCopied, setLlmsCopied] = useState(false);
+
+  const geoDomain = (() => {
+    if (liveResult?.url) {
+      try {
+        return new URL(liveResult.url).hostname.replace(/^www\./, '');
+      } catch {}
+    }
+    return activeProject?.domain || 'domainkamu.com';
+  })();
+
+  const llmsTemplate = `# ${activeProject?.name || geoDomain}
+
+> Ringkasan singkat 1-2 kalimat tentang produk atau layanan ${geoDomain}.
+
+Website: https://${geoDomain}
+
+## Halaman Utama
+- [Beranda](https://${geoDomain}/)
+- [Tentang Kami](https://${geoDomain}/about)
+- [Harga / Layanan](https://${geoDomain}/pricing)
+- [Blog / Panduan](https://${geoDomain}/blog)
+
+## Sitemap
+- [Sitemap XML](https://${geoDomain}/sitemap.xml)
+`;
+
+  const handleCopyLlms = async () => {
+    try {
+      await navigator.clipboard.writeText(llmsTemplate);
+      setLlmsCopied(true);
+      showToast(lang === 'id' ? 'Template llms.txt disalin!' : 'llms.txt template copied!');
+      setTimeout(() => setLlmsCopied(false), 2000);
+    } catch {}
+  };
 
   const projectId = activeProject?.id || 'default';
 
@@ -210,6 +248,82 @@ function SiteAuditContent() {
             {recrawling ? dict.siteAudit.rechecking : dict.siteAudit.recheck}
           </button>
         </div>
+      </div>
+
+      {/* GEO & AEO Readiness + /llms.txt Template Generator */}
+      <div className="bento-card p-5 sm:p-6 flex flex-col gap-4 no-print">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+              <Bot className="w-4 h-4 text-violet-500" />
+              {lang === 'id'
+                ? 'Kesiapan GEO & AEO + Template /llms.txt'
+                : 'GEO & AEO Readiness + /llms.txt Generator'}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              {lang === 'id'
+                ? `Checklist kesiapan AI Search untuk ${geoDomain} & template /llms.txt siap pakai.`
+                : `AI Search readiness checklist for ${geoDomain} with a ready-to-use /llms.txt template.`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyLlms}
+            className="px-4 py-2 rounded-full text-xs font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1.5 transition shrink-0"
+          >
+            {llmsCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {llmsCopied
+              ? lang === 'id' ? 'Tersalin!' : 'Copied!'
+              : lang === 'id' ? 'Salin Template llms.txt' : 'Copy llms.txt Template'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          {[
+            {
+              label: 'JSON-LD Schema',
+              ok: liveResult ? liveResult.signals.hasSchema : null,
+            },
+            {
+              label: 'FAQPage (AEO)',
+              ok: liveResult ? liveResult.signals.hasFaqSchema : null,
+            },
+            {
+              label: 'Canonical Tag',
+              ok: liveResult ? Boolean(liveResult.signals.canonical) : null,
+            },
+            {
+              label: 'Single H1 Tag',
+              ok: liveResult ? liveResult.signals.h1Count === 1 : null,
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-1"
+            >
+              <span className="text-[var(--text-secondary)]">{item.label}</span>
+              <span
+                className={`text-sm font-semibold ${
+                  item.ok === true
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : item.ok === false
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-[var(--text-tertiary)]'
+                }`}
+              >
+                {item.ok === true
+                  ? lang === 'id' ? 'Siap ✓' : 'Ready ✓'
+                  : item.ok === false
+                  ? lang === 'id' ? 'Perlu Ditambah' : 'Missing'
+                  : lang === 'id' ? 'Scan dulu' : 'Scan first'}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <pre className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-[11px] sm:text-xs font-mono overflow-x-auto leading-relaxed">
+          <code>{llmsTemplate}</code>
+        </pre>
       </div>
 
       {/* Live URL Scanner (Real Crawler API) */}
