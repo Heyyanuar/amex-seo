@@ -899,6 +899,109 @@ function RankTrackerContent() {
         );
       })()}
 
+      {/* Cannibalization & Content Decay Detector (Real GSC Signals) */}
+      {gsc?.connected && (() => {
+        const gscPages = Array.isArray(gsc.pages) ? gsc.pages : [];
+        const decayItems = gscPages
+          .filter((p) => p.impressions >= 10 && (p.ctr < 2 || p.position >= 11))
+          .sort((a, b) => b.impressions - a.impressions)
+          .slice(0, 4);
+
+        // Detect overlapping keyword roots (2+ keywords sharing the same 2-word stem)
+        const allTerms = Array.from(
+          new Set([
+            ...(data?.keywords || []).map((k) => k.keyword.toLowerCase()),
+            ...gscQueries.map((q) => q.keyword.toLowerCase()),
+          ])
+        );
+        const rootMap = new Map<string, string[]>();
+        for (const term of allTerms) {
+          const words = term.split(/\s+/).filter((w) => w.length >= 3);
+          if (words.length >= 2) {
+            const stem = `${words[0]} ${words[1]}`;
+            const list = rootMap.get(stem) || [];
+            list.push(term);
+            rootMap.set(stem, list);
+          }
+        }
+        const overlaps = Array.from(rootMap.entries())
+          .filter(([, list]) => list.length >= 2)
+          .slice(0, 4);
+
+        if (decayItems.length === 0 && overlaps.length === 0) return null;
+
+        return (
+          <div className="bento-card p-5 sm:p-6 flex flex-col gap-4">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-500" />
+                {lang === 'id'
+                  ? 'Detektor Cannibalization & Content Decay'
+                  : 'Cannibalization & Content Decay Detector'}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {lang === 'id'
+                  ? 'Analisis otomatis halaman yang mulai kehilangan klik (impresi tinggi, CTR rendah) & keyword yang berpotensi saling berebut peringkat.'
+                  : 'Detects pages with high impressions but low CTR and overlapping keyword targets.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Content Decay / Low CTR Pages */}
+              <div className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-2.5">
+                <div className="text-xs font-semibold">
+                  {lang === 'id' ? 'Halaman Perlu Penyegaran (CTR Rendah)' : 'Pages Needing Refresh (Low CTR)'}
+                </div>
+                {decayItems.length === 0 ? (
+                  <p className="text-xs text-[var(--text-tertiary)]">
+                    {lang === 'id' ? 'Belum ada halaman dengan CTR rendah terdeteksi.' : 'No low-CTR pages detected.'}
+                  </p>
+                ) : (
+                  decayItems.map((p) => (
+                    <div key={p.url} className="text-xs flex items-start justify-between gap-2 pb-2 border-b border-[var(--border-hairline)] last:border-0 last:pb-0">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[11px] truncate text-[var(--text-primary)]">
+                          {p.url.replace(/^https?:\/\/[^/]+/, '') || '/'}
+                        </div>
+                        <div className="text-[11px] text-[var(--text-secondary)] mt-0.5 tabular-nums">
+                          {p.impressions} impresi • CTR {p.ctr}% • #{p.position}
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+                        {lang === 'id' ? 'Perbarui Title' : 'Refresh'}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Keyword Overlap / Cannibalization Risk */}
+              <div className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-2.5">
+                <div className="text-xs font-semibold">
+                  {lang === 'id' ? 'Potensi Cannibalization Keyword' : 'Keyword Cannibalization Risk'}
+                </div>
+                {overlaps.length === 0 ? (
+                  <p className="text-xs text-[var(--text-tertiary)]">
+                    {lang === 'id' ? 'Tidak ditemukan irisan keyword berlebih.' : 'No overlapping keyword clusters found.'}
+                  </p>
+                ) : (
+                  overlaps.map(([stem, list]) => (
+                    <div key={stem} className="text-xs pb-2 border-b border-[var(--border-hairline)] last:border-0 last:pb-0">
+                      <div className="font-semibold text-[var(--text-primary)]">
+                        Topik: &ldquo;{stem}&rdquo; ({list.length} variasi)
+                      </div>
+                      <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                        {list.slice(0, 3).join(', ')}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       <div className="bento-card p-5 sm:p-6">
         <h2 className="text-base font-semibold tracking-tight mb-4">{dict.rankTracker.tableTitle}</h2>
         {loading ? (
