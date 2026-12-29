@@ -73,6 +73,16 @@ function SiteAuditContent() {
   const [liveResult, setLiveResult] = useState<LiveAuditResult | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [llmsCopied, setLlmsCopied] = useState(false);
+  const [copiedFixId, setCopiedFixId] = useState<string | null>(null);
+
+  const copyFixSnippet = async (id: string, code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedFixId(id);
+      showToast(lang === 'id' ? 'Kode perbaikan disalin!' : 'Fix snippet copied!');
+      setTimeout(() => setCopiedFixId((prev) => (prev === id ? null : prev)), 2000);
+    } catch {}
+  };
 
   const geoDomain = (() => {
     if (liveResult?.url) {
@@ -325,6 +335,119 @@ Website: https://${geoDomain}
           <code>{llmsTemplate}</code>
         </pre>
       </div>
+
+      {/* One-Click Fix Generator (Copy-Ready HTML / JSON-LD / robots.txt) */}
+      {(() => {
+        const brandName = activeProject?.name || geoDomain;
+        const fixItems = [
+          {
+            id: 'meta',
+            title: 'Meta Description & Canonical Tag',
+            needed: liveResult
+              ? !liveResult.signals.metaDescription || !liveResult.signals.canonical
+              : true,
+            code: `<meta name="description" content="Ringkasan singkat 120–155 karakter mengenai layanan ${brandName} dan keunggulan utamanya." />\n<link rel="canonical" href="https://${geoDomain}/" />`,
+          },
+          {
+            id: 'schema',
+            title: 'JSON-LD Schema (Organization + FAQPage)',
+            needed: liveResult
+              ? !liveResult.signals.hasSchema || !liveResult.signals.hasFaqSchema
+              : true,
+            code: `<script type="application/ld+json">\n${JSON.stringify(
+              {
+                '@context': 'https://schema.org',
+                '@graph': [
+                  {
+                    '@type': 'Organization',
+                    name: brandName,
+                    url: `https://${geoDomain}`,
+                  },
+                  {
+                    '@type': 'FAQPage',
+                    mainEntity: [
+                      {
+                        '@type': 'Question',
+                        name: `Apa itu ${brandName}?`,
+                        acceptedAnswer: {
+                          '@type': 'Answer',
+                          text: `${brandName} adalah layanan yang tersedia melalui https://${geoDomain}.`,
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+              null,
+              2
+            )}\n</script>`,
+          },
+          {
+            id: 'robots',
+            title: 'robots.txt Ramah Google & AI Search',
+            needed: true,
+            code: `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nUser-agent: PerplexityBot\nUser-agent: ClaudeBot\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://${geoDomain}/sitemap.xml`,
+          },
+        ];
+
+        return (
+          <div className="bento-card p-5 sm:p-6 flex flex-col gap-4 no-print">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#0071e3]" />
+                {lang === 'id'
+                  ? 'One-Click Fix Generator (Kode Siap Pakai)'
+                  : 'One-Click Fix Generator (Copy-Ready Code)'}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {lang === 'id'
+                  ? `Potongan kode otomatis untuk ${geoDomain} — tinggal salin dan tempel di <head> atau root domain Anda.`
+                  : `Auto-generated snippets for ${geoDomain} — copy and paste into your <head> or domain root.`}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-3">
+              {fixItems.map((fix) => (
+                <div
+                  key={fix.id}
+                  className="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex flex-col gap-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold">
+                      <span>{fix.title}</span>
+                      {liveResult && (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            fix.needed
+                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                              : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                          }`}
+                        >
+                          {fix.needed
+                            ? lang === 'id' ? 'Disarankan' : 'Recommended'
+                            : lang === 'id' ? 'Sudah Terpasang' : 'Detected'}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyFixSnippet(fix.id, fix.code)}
+                      className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#0071e3] hover:bg-[#0077ed] text-white inline-flex items-center gap-1 transition"
+                    >
+                      {copiedFixId === fix.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      {copiedFixId === fix.id
+                        ? lang === 'id' ? 'Tersalin!' : 'Copied!'
+                        : lang === 'id' ? 'Salin Kode' : 'Copy Code'}
+                    </button>
+                  </div>
+                  <pre className="p-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[11px] font-mono overflow-x-auto leading-relaxed">
+                    <code>{fix.code}</code>
+                  </pre>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Live URL Scanner (Real Crawler API) */}
       <div className="bento-card p-5 sm:p-6 flex flex-col gap-4 no-print">
