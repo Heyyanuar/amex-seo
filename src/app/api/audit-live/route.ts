@@ -15,6 +15,13 @@ async function getPageSpeedApiKey(): Promise<string | null> {
   }
 }
 
+interface PageSpeedOpportunity {
+  id: string;
+  title: string;
+  displayValue: string;
+  savingsMs: number;
+}
+
 interface PageSpeedSummary {
   strategy: 'mobile' | 'desktop';
   performanceScore: number | null;
@@ -23,6 +30,7 @@ interface PageSpeedSummary {
   cls: number | null;
   inpMs: number | null;
   fcpMs: number | null;
+  opportunities?: PageSpeedOpportunity[];
   error?: string;
 }
 
@@ -57,6 +65,28 @@ async function fetchPageSpeed(url: string, strategy: 'mobile' | 'desktop' = 'mob
     const audits = lh?.audits || {};
     const perfRaw = lh?.categories?.performance?.score;
     const seoRaw = lh?.categories?.seo?.score;
+
+    const opportunities: PageSpeedOpportunity[] = Object.entries(audits)
+      .map(([id, rawAudit]) => {
+        const a = rawAudit as {
+          title?: string;
+          displayValue?: string;
+          score?: number | null;
+          details?: { type?: string; overallSavingsMs?: number };
+        };
+        const savingsMs = Math.round(a?.details?.overallSavingsMs || 0);
+        if (a?.details?.type !== 'opportunity' || savingsMs <= 0) return null;
+        return {
+          id,
+          title: a.title || id,
+          displayValue: a.displayValue || `${(savingsMs / 1000).toFixed(2)}s`,
+          savingsMs,
+        };
+      })
+      .filter((item): item is PageSpeedOpportunity => Boolean(item))
+      .sort((a, b) => b.savingsMs - a.savingsMs)
+      .slice(0, 5);
+
     return {
       strategy,
       performanceScore: typeof perfRaw === 'number' ? Math.round(perfRaw * 100) : null,
@@ -75,6 +105,7 @@ async function fetchPageSpeed(url: string, strategy: 'mobile' | 'desktop' = 'mob
       fcpMs: typeof audits['first-contentful-paint']?.numericValue === 'number'
         ? Math.round(audits['first-contentful-paint'].numericValue)
         : null,
+      opportunities,
     };
   } catch (err) {
     return {

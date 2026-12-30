@@ -30,6 +30,7 @@ interface PageSpeedSummary {
   cls: number | null;
   inpMs: number | null;
   fcpMs: number | null;
+  opportunities?: { id: string; title: string; displayValue: string; savingsMs: number }[];
   error?: string;
 }
 
@@ -549,44 +550,194 @@ Website: https://${geoDomain}
                     </span>
                   )}
                 </div>
-                {!liveResult.pageSpeed.error && (
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
-                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">Performance</div>
-                      <div className="text-lg font-semibold tabular-nums">
-                        {liveResult.pageSpeed.performanceScore ?? '—'}
+                {!liveResult.pageSpeed.error && (() => {
+                  const ps = liveResult.pageSpeed;
+                  const perfTone =
+                    ps.performanceScore == null
+                      ? ''
+                      : ps.performanceScore >= 90
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : ps.performanceScore >= 50
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-rose-500';
+                  const seoTone =
+                    ps.seoScore == null
+                      ? ''
+                      : ps.seoScore >= 90
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : ps.seoScore >= 50
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-rose-500';
+                  const lcpTone =
+                    ps.lcpMs == null
+                      ? ''
+                      : ps.lcpMs <= 2500
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : ps.lcpMs <= 4000
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-rose-500';
+                  const clsTone =
+                    ps.cls == null
+                      ? ''
+                      : ps.cls <= 0.1
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : ps.cls <= 0.25
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-rose-500';
+                  const inpTone =
+                    ps.inpMs == null
+                      ? ''
+                      : ps.inpMs <= 200
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : ps.inpMs <= 500
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-rose-500';
+
+                  const tips: { tone: 'bad' | 'warn' | 'good'; title: string; advice: string }[] = [];
+                  if (ps.lcpMs != null && ps.lcpMs > 2500) {
+                    tips.push({
+                      tone: ps.lcpMs > 4000 ? 'bad' : 'warn',
+                      title: `LCP ${(ps.lcpMs / 1000).toFixed(2)}s (Target < 2.5s)`,
+                      advice:
+                        lang === 'id'
+                          ? 'Elemen utama/gambar hero terlalu lama tampil. Ubah ke WebP/AVIF, hapus loading="lazy" pada gambar paling atas, tambahkan fetchpriority="high", dan preload font utama.'
+                          : 'Hero element loads slowly. Convert hero images to WebP/AVIF, remove lazy-loading above the fold, add fetchpriority="high", and preload key fonts.',
+                    });
+                  }
+                  if (ps.performanceScore != null && ps.performanceScore < 90) {
+                    tips.push({
+                      tone: ps.performanceScore < 50 ? 'bad' : 'warn',
+                      title: `Performance ${ps.performanceScore}/100`,
+                      advice:
+                        lang === 'id'
+                          ? 'Tunda JS/CSS yang menghambat render (defer/async), kompres gambar, dan aktifkan cache CDN Cloudflare agar skor mendekati 90+.'
+                          : 'Defer render-blocking JS/CSS, compress assets, and enable CDN caching to push toward 90+.',
+                    });
+                  }
+                  if (ps.cls != null && ps.cls > 0.1) {
+                    tips.push({
+                      tone: ps.cls > 0.25 ? 'bad' : 'warn',
+                      title: `CLS ${ps.cls} (Target < 0.1)`,
+                      advice:
+                        lang === 'id'
+                          ? 'Tata letak bergeser saat dimuat. Selalu tentukan width dan height pada gambar, banner, atau iframe.'
+                          : 'Layout shifts during load. Always set explicit width and height on images, banners, and iframes.',
+                    });
+                  }
+                  if (ps.inpMs != null && ps.inpMs > 200) {
+                    tips.push({
+                      tone: ps.inpMs > 500 ? 'bad' : 'warn',
+                      title: `INP ${ps.inpMs}ms (Target < 200ms)`,
+                      advice:
+                        lang === 'id'
+                          ? 'Kurangi JavaScript berat di main thread atau pecah script pihak ketiga agar respon klik terasa instan.'
+                          : 'Reduce heavy main-thread JS and split third-party scripts for snappier clicks.',
+                    });
+                  }
+                  if (ps.seoScore != null && ps.seoScore < 100) {
+                    tips.push({
+                      tone: ps.seoScore < 90 ? 'warn' : 'good',
+                      title: `SEO Score ${ps.seoScore}/100`,
+                      advice:
+                        lang === 'id'
+                          ? 'Sudah kuat! Lengkapi meta description, alt text gambar, dan teks link yang deskriptif untuk menyentuh 100.'
+                          : 'Strong baseline! Finish missing meta descriptions, alt attributes, and descriptive links to reach 100.',
+                    });
+                  }
+                  if (tips.length === 0) {
+                    tips.push({
+                      tone: 'good',
+                      title: lang === 'id' ? 'Skor PageSpeed Sangat Baik!' : 'Excellent PageSpeed!',
+                      advice:
+                        lang === 'id'
+                          ? 'Seluruh metrik inti berada di zona hijau. Pertahankan ukuran gambar dan script tetap ringan.'
+                          : 'All core metrics are in the green zone. Keep assets and scripts lightweight.',
+                    });
+                  }
+
+                  return (
+                    <>
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+                        <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                          <div className="text-[10px] text-[var(--text-tertiary)] uppercase">Performance</div>
+                          <div className={`text-lg font-semibold tabular-nums ${perfTone}`}>
+                            {ps.performanceScore ?? '—'}
+                          </div>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                          <div className="text-[10px] text-[var(--text-tertiary)] uppercase">SEO Score</div>
+                          <div className={`text-lg font-semibold tabular-nums ${seoTone}`}>
+                            {ps.seoScore ?? '—'}
+                          </div>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                          <div className="text-[10px] text-[var(--text-tertiary)] uppercase">LCP</div>
+                          <div className={`text-lg font-semibold tabular-nums ${lcpTone}`}>
+                            {ps.lcpMs != null ? `${(ps.lcpMs / 1000).toFixed(2)}s` : '—'}
+                          </div>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
+                          <div className="text-[10px] text-[var(--text-tertiary)] uppercase">CLS</div>
+                          <div className={`text-lg font-semibold tabular-nums ${clsTone}`}>
+                            {ps.cls ?? '—'}
+                          </div>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)] col-span-2 sm:col-span-1">
+                          <div className="text-[10px] text-[var(--text-tertiary)] uppercase">INP</div>
+                          <div className={`text-lg font-semibold tabular-nums ${inpTone}`}>
+                            {ps.inpMs != null ? `${ps.inpMs}ms` : '—'}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
-                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">SEO Score</div>
-                      <div className="text-lg font-semibold tabular-nums">
-                        {liveResult.pageSpeed.seoScore ?? '—'}
+
+                      {/* Diagnosis & Actionable Solutions */}
+                      <div className="pt-2 border-t border-[var(--border-hairline)] flex flex-col gap-2">
+                        <div className="text-[11px] font-semibold text-[var(--text-primary)]">
+                          {lang === 'id'
+                            ? 'Kenapa Skornya Segini & Cara Menaikkannya:'
+                            : 'Why This Score & How to Improve:'}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          {tips.map((t) => (
+                            <div
+                              key={t.title}
+                              className={`p-3 rounded-xl text-[11px] leading-relaxed border ${
+                                t.tone === 'bad'
+                                  ? 'bg-rose-500/8 border-rose-500/20'
+                                  : t.tone === 'warn'
+                                  ? 'bg-amber-500/8 border-amber-500/20'
+                                  : 'bg-emerald-500/8 border-emerald-500/20'
+                              }`}
+                            >
+                              <div className="font-semibold text-[var(--text-primary)]">{t.title}</div>
+                              <p className="text-[var(--text-secondary)] mt-0.5">{t.advice}</p>
+                            </div>
+                          ))}
+                        </div>
+
+                        {ps.opportunities && ps.opportunities.length > 0 && (
+                          <div className="mt-1 p-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-hairline)]">
+                            <div className="text-[11px] font-semibold mb-1.5">
+                              {lang === 'id'
+                                ? 'Peluang Optimasi Asli dari Google Lighthouse:'
+                                : 'Top Opportunities from Google Lighthouse:'}
+                            </div>
+                            <ul className="flex flex-col gap-1 text-[11px]">
+                              {ps.opportunities.map((op) => (
+                                <li key={op.id} className="flex items-center justify-between gap-2">
+                                  <span className="text-[var(--text-secondary)] truncate">{op.title}</span>
+                                  <span className="font-semibold tabular-nums text-amber-600 dark:text-amber-400 shrink-0">
+                                    ~{(op.savingsMs / 1000).toFixed(2)}s
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
-                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">LCP</div>
-                      <div className="text-lg font-semibold tabular-nums">
-                        {liveResult.pageSpeed.lcpMs != null
-                          ? `${(liveResult.pageSpeed.lcpMs / 1000).toFixed(2)}s`
-                          : '—'}
-                      </div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)]">
-                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">CLS</div>
-                      <div className="text-lg font-semibold tabular-nums">
-                        {liveResult.pageSpeed.cls ?? '—'}
-                      </div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-[var(--surface-elevated)] col-span-2 sm:col-span-1">
-                      <div className="text-[10px] text-[var(--text-tertiary)] uppercase">INP</div>
-                      <div className="text-lg font-semibold tabular-nums">
-                        {liveResult.pageSpeed.inpMs != null
-                          ? `${liveResult.pageSpeed.inpMs}ms`
-                          : '—'}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                    </>
+                  );
+                })()}
               </div>
             )}
 
