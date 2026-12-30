@@ -123,13 +123,14 @@ Website: https://${geoDomain}
   const loadAudit = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/site-audit?projectId=${projectId}`);
+      const domainQuery = activeProject?.domain ? `&domain=${encodeURIComponent(activeProject.domain)}` : '';
+      const res = await fetch(`/api/site-audit?projectId=${projectId}${domainQuery}`);
       const json = (await res.json()) as SiteAuditResponse;
       setData(json);
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, [projectId, activeProject?.domain]);
 
   useEffect(() => {
     loadAudit();
@@ -139,7 +140,12 @@ Website: https://${geoDomain}
     const res = await fetch('/api/site-audit', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId, issueId: issue.id, fixed: !issue.fixed }),
+      body: JSON.stringify({
+        projectId,
+        domain: activeProject?.domain || null,
+        issueId: issue.id,
+        fixed: !issue.fixed,
+      }),
     });
     const json = (await res.json()) as SiteAuditResponse;
     setData(json);
@@ -161,7 +167,7 @@ Website: https://${geoDomain}
       const res = await fetch('/api/site-audit', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, action: 'recrawl' }),
+        body: JSON.stringify({ projectId, domain: activeProject?.domain || null, action: 'recrawl' }),
       });
       const json = (await res.json()) as SiteAuditResponse;
       setData(json);
